@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: freightpay
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: DATABASE_URL
+        fromDatabase:
+          name: freightpay-db
+          property: connectionString
+      - key: FREIGHTPAY_WEBHOOK_MASTER_KEY
+        generateValue: true
+      - key: FREIGHTPAY_JWT_PRIVATE_KEY
+        sync: false
+      - key: FREIGHTPAY_JWT_PUBLIC_KEY
+        sync: false
+      - key: FREIGHTPAY_BOOTSTRAP_ENABLED
+        value: "true"
+      - key: FREIGHTPAY_BOOTSTRAP_PASSWORD
+        sync: false
+
+databases:
+  - name: freightpay-db
+    plan: free
+    region: oregon
+    databaseName: freightpay
+    user: freightpay
+    postgresMajorVersion: "17"
+    ipAllowList: []

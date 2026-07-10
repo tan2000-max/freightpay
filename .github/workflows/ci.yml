@@ -51,11 +51,23 @@ jobs:
 
   containers:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v7
       - name: Validate Compose model
         run: docker compose config --quiet
+      - name: Validate Render deployment model
+        env:
+          FREIGHTPAY_JWT_PRIVATE_KEY: validation-only
+          FREIGHTPAY_JWT_PUBLIC_KEY: validation-only
+          FREIGHTPAY_WEBHOOK_MASTER_KEY: validation-only
+          FREIGHTPAY_BOOTSTRAP_PASSWORD: validation-only
+        run: |
+          docker compose -f compose.render.yml config --quiet
+          ./scripts/validate-render-blueprint.rb
+          ./scripts/scan-tracked-secrets.sh
       - name: Build production images
         run: docker compose build
+      - name: Smoke combined Render image
+        run: ./scripts/render-smoke.sh

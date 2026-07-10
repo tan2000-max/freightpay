@@ -1,4 +1,4 @@
-.PHONY: up down backend-test frontend-check verify render-build render-smoke
+.PHONY: up down backend-test frontend-check verify render-build render-smoke render-validate
 
 up:
 	docker compose up --build
@@ -19,3 +19,7 @@ render-build:
 
 render-smoke:
 	./scripts/render-smoke.sh
+
+render-validate:
+	./scripts/validate-render-blueprint.rb
+	./scripts/scan-tracked-secrets.sh
