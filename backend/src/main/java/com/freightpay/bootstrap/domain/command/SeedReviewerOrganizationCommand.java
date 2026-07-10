@@ -1,14 +1,12 @@
-package com.freightpay.bootstrap.infra.local;
+package com.freightpay.bootstrap.domain.command;
 
 import com.freightpay.account.domain.command.CreateAccountCommand;
 import com.freightpay.account.domain.command.CreateAccountCommand.CreateAccountCommandData;
 import com.freightpay.account.domain.entity.Account;
 import com.freightpay.account.domain.entity.AccountPurpose;
 import com.freightpay.account.domain.entity.AccountType;
-import com.freightpay.common.command.CommandExecutor;
 import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.money.Currency;
-import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.fx.domain.command.CreateExchangeRateCommand;
 import com.freightpay.fx.domain.command.CreateExchangeRateCommand.CreateExchangeRateCommandData;
 import com.freightpay.identity.domain.entity.AppUser;
@@ -37,30 +35,23 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Set;
+import java.util.Locale;
+import lombok.Builder;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("local")
-@ConditionalOnProperty(name = "freightpay.demo.seed-enabled", havingValue = "true")
 @RequiredArgsConstructor
-public class LocalDemoDataInitializer implements ApplicationRunner {
-
-  private static final String DEMO_EMAIL = "admin@northstar.test";
-  private static final String DEMO_PASSWORD = "FreightPay!2026";
+public class SeedReviewerOrganizationCommand {
 
   private final TenantRepository tenantRepository;
   private final AppUserRepository appUserRepository;
   private final TenantMembershipRepository tenantMembershipRepository;
   private final PasswordEncoder passwordEncoder;
   private final IdGenerator<Long> idGenerator;
-  private final CommandExecutor commandExecutor;
   private final CreateAccountCommand createAccountCommand;
   private final CreateVendorCommand createVendorCommand;
   private final CreateExchangeRateCommand createExchangeRateCommand;
@@ -70,66 +61,56 @@ public class LocalDemoDataInitializer implements ApplicationRunner {
   private final CreateRefundCommand createRefundCommand;
   private final Clock clock;
 
-  @Override
-  public void run(ApplicationArguments arguments) {
-    if (appUserRepository.findByEmailNormalizedAndActiveTrue(DEMO_EMAIL).isPresent()) {
+  @Transactional
+  public void execute(SeedReviewerOrganizationCommandData data) {
+    if (tenantRepository.existsByPublicKey(data.getPublicKey())) {
       return;
     }
 
     Instant now = clock.instant();
     Tenant tenant = new Tenant();
-    tenant.setId(idGenerator.newId());
-    tenant.setPublicKey("northstar-logistics");
-    tenant.setName("Northstar Logistics");
+    tenant.setId(data.getTenantId());
+    tenant.setPublicKey(data.getPublicKey());
+    tenant.setName(data.getName());
     tenant.setBaseCurrency(Currency.USD.name());
-    tenant.setTimeZone("America/Chicago");
+    tenant.setTimeZone(data.getTimeZone());
     tenant.setActive(true);
     tenant.setCreatedAt(now);
     tenant.setUpdatedAt(now);
     tenantRepository.save(tenant);
 
-    AppUser user = new AppUser();
-    user.setId(idGenerator.newId());
-    user.setEmailNormalized(DEMO_EMAIL);
-    user.setEmailDisplay(DEMO_EMAIL);
-    user.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
-    user.setDisplayName("Maya Chen");
-    user.setActive(true);
-    user.setCreatedAt(now);
-    user.setUpdatedAt(now);
-    appUserRepository.save(user);
+    for (ReviewerIdentityData identity : data.getIdentities()) {
+      AppUser user = new AppUser();
+      user.setId(identity.getUserId());
+      user.setEmailNormalized(identity.getEmail().trim().toLowerCase(Locale.ROOT));
+      user.setEmailDisplay(identity.getEmail().trim());
+      user.setPasswordHash(passwordEncoder.encode(data.getPassword()));
+      user.setDisplayName(identity.getDisplayName());
+      user.setActive(true);
+      user.setCreatedAt(now);
+      user.setUpdatedAt(now);
+      appUserRepository.save(user);
 
-    Long membershipId = idGenerator.newId();
-    TenantContext admin =
-        TenantContext.builder()
-            .tenantId(tenant.getId())
-            .userId(user.getId())
-            .membershipId(membershipId)
-            .roles(Set.of(Role.AP_ADMIN.name()))
-            .build();
-    commandExecutor.executeWithinTenant(
-        admin,
-        () -> {
-          TenantMembership membership = new TenantMembership();
-          membership.setId(membershipId);
-          membership.setTenantId(tenant.getId());
-          membership.setUserId(user.getId());
-          membership.setRole(Role.AP_ADMIN);
-          membership.setActive(true);
-          membership.setCreatedAt(now);
-          membership.setUpdatedAt(now);
-          tenantMembershipRepository.save(membership);
-          seedTenant(tenant);
-          return null;
-        });
+      TenantMembership membership = new TenantMembership();
+      membership.setId(identity.getMembershipId());
+      membership.setTenantId(data.getTenantId());
+      membership.setUserId(identity.getUserId());
+      membership.setRole(identity.getRole());
+      membership.setActive(true);
+      membership.setCreatedAt(now);
+      membership.setUpdatedAt(now);
+      tenantMembershipRepository.save(membership);
+    }
+
+    seedFinancialHistory(data, tenant);
   }
 
-  private void seedTenant(Tenant tenant) {
+  private void seedFinancialHistory(SeedReviewerOrganizationCommandData data, Tenant tenant) {
     LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(tenant.getTimeZone())));
     createExchangeRateCommand.execute(
         CreateExchangeRateCommandData.builder()
             .effectiveDate(today)
-            .rate(new BigDecimal("1.372500000000"))
+            .rate(data.getUsdCadRate())
             .build());
 
     Account cash =
@@ -151,14 +132,14 @@ public class LocalDemoDataInitializer implements ApplicationRunner {
         AccountType.LIABILITY,
         AccountPurpose.ACCOUNTS_PAYABLE,
         Currency.CAD);
-    Account linehaul =
+    Account linehaulUsd =
         createAccount(
             "5100-LINEHAUL",
             "Linehaul expense",
             AccountType.EXPENSE,
             AccountPurpose.GENERAL,
             Currency.USD);
-    Account fuel =
+    Account fuelUsd =
         createAccount(
             "5120-FUEL",
             "Fuel surcharge expense",
@@ -180,72 +161,90 @@ public class LocalDemoDataInitializer implements ApplicationRunner {
             AccountPurpose.GENERAL,
             Currency.CAD);
 
-    Vendor atlas =
-        createVendor(
-            "Atlas Linehaul Inc.", "ATL-0098", "remit@atlaslinehaul.com", Currency.USD, 14);
-    Vendor frontier =
-        createVendor(
-            "Frontier Warehousing", "FRONT-22", "ap@frontierwarehousing.ca", Currency.CAD, 7);
-    Vendor greatLakes =
-        createVendor(
-            "Great Lakes Express", "GLX-88", "payments@greatlakesexpress.ca", Currency.CAD, 30);
+    Vendor usdVendor = createVendor(data.getUsdVendor());
+    Vendor cadVendor = createVendor(data.getCadVendor());
+    Vendor draftVendor = createVendor(data.getDraftVendor());
 
     Invoice overdue =
         createInvoice(
-            atlas,
-            "INV-2026-1048",
+            usdVendor,
+            data.getReferencePrefix() + "-INV-OVERDUE",
             today.minusDays(10),
             today.minusDays(1),
             Currency.USD,
             Currency.USD,
-            linehaul,
-            fuel,
-            4_825_000L);
+            linehaulUsd,
+            fuelUsd,
+            data.getOverdueInvoiceTotalMinor());
     sendInvoiceCommand.execute(overdue.getId());
-    Payment payment =
+    long partialPaymentAmount = data.getOverdueInvoiceTotalMinor() / 4;
+    Payment partialPayment =
         applyPaymentCommand
             .execute(
                 ApplyPaymentCommandData.builder()
                     .provider("ACH Direct")
-                    .providerPaymentId("pay-ATL-94812")
+                    .providerPaymentId(data.getReferencePrefix() + "-PAY-PARTIAL")
                     .invoiceId(overdue.getId())
                     .sourceAccountId(cash.getId())
-                    .amountMinor(1_200_000L)
+                    .amountMinor(partialPaymentAmount)
                     .currency(Currency.USD)
                     .occurredAt(clock.instant())
                     .build())
             .getPayment();
     createRefundCommand.execute(
         CreateRefundCommandData.builder()
-            .paymentId(payment.getId())
+            .paymentId(partialPayment.getId())
             .provider("ACH Direct")
-            .providerRefundId("refund-ATL-120")
-            .amountMinor(125_000L)
+            .providerRefundId(data.getReferencePrefix() + "-REFUND-PARTIAL")
+            .amountMinor(partialPaymentAmount / 10)
             .reason("Carrier service credit")
+            .build());
+
+    Invoice paid =
+        createInvoice(
+            usdVendor,
+            data.getReferencePrefix() + "-INV-PAID",
+            today.minusDays(7),
+            today.plusDays(7),
+            Currency.USD,
+            Currency.USD,
+            linehaulUsd,
+            fuelUsd,
+            data.getPaidInvoiceTotalMinor());
+    sendInvoiceCommand.execute(paid.getId());
+    applyPaymentCommand.execute(
+        ApplyPaymentCommandData.builder()
+            .provider("ACH Direct")
+            .providerPaymentId(data.getReferencePrefix() + "-PAY-PAID")
+            .invoiceId(paid.getId())
+            .sourceAccountId(cash.getId())
+            .amountMinor(data.getPaidInvoiceTotalMinor())
+            .currency(Currency.USD)
+            .occurredAt(clock.instant())
             .build());
 
     Invoice cad =
         createInvoice(
-            frontier,
-            "FW-78421",
+            cadVendor,
+            data.getReferencePrefix() + "-INV-CAD",
             today.minusDays(5),
             today.plusDays(5),
             Currency.CAD,
             Currency.USD,
             linehaulCad,
             fuelCad,
-            8_964_200L);
+            data.getCadInvoiceTotalMinor());
     sendInvoiceCommand.execute(cad.getId());
     createInvoice(
-        greatLakes,
-        "GLX-8807",
+        draftVendor,
+        data.getReferencePrefix() + "-INV-DRAFT",
         today.minusDays(2),
         today.plusDays(28),
         Currency.CAD,
         Currency.CAD,
         linehaulCad,
         fuelCad,
-        1_245_000L);
+        data.getDraftInvoiceTotalMinor());
   }
 
   private Account createAccount(
@@ -262,16 +261,15 @@ public class LocalDemoDataInitializer implements ApplicationRunner {
         .getValue();
   }
 
-  private Vendor createVendor(
-      String name, String reference, String email, Currency currency, int terms) {
+  private Vendor createVendor(ReviewerVendorData data) {
     return createVendorCommand
         .execute(
             CreateVendorCommandData.builder()
-                .name(name)
-                .externalReference(reference)
-                .remittanceEmail(email)
-                .defaultCurrency(currency)
-                .defaultPaymentTermsDays(terms)
+                .name(data.getName())
+                .externalReference(data.getExternalReference())
+                .remittanceEmail(data.getRemittanceEmail())
+                .defaultCurrency(data.getCurrency())
+                .defaultPaymentTermsDays(data.getPaymentTermsDays())
                 .build())
         .getValue();
   }
@@ -313,5 +311,45 @@ public class LocalDemoDataInitializer implements ApplicationRunner {
                             .build()))
                 .build())
         .getValue();
+  }
+
+  @Data
+  @Builder
+  public static class SeedReviewerOrganizationCommandData {
+    private Long tenantId;
+    private String publicKey;
+    private String name;
+    private String timeZone;
+    private String referencePrefix;
+    private BigDecimal usdCadRate;
+    private String password;
+    private List<ReviewerIdentityData> identities;
+    private ReviewerVendorData usdVendor;
+    private ReviewerVendorData cadVendor;
+    private ReviewerVendorData draftVendor;
+    private long overdueInvoiceTotalMinor;
+    private long paidInvoiceTotalMinor;
+    private long cadInvoiceTotalMinor;
+    private long draftInvoiceTotalMinor;
+  }
+
+  @Data
+  @Builder
+  public static class ReviewerIdentityData {
+    private Long userId;
+    private Long membershipId;
+    private String email;
+    private String displayName;
+    private Role role;
+  }
+
+  @Data
+  @Builder
+  public static class ReviewerVendorData {
+    private String name;
+    private String externalReference;
+    private String remittanceEmail;
+    private Currency currency;
+    private int paymentTermsDays;
   }
 }

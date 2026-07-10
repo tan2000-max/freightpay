@@ -6,5 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TenantRepository extends JpaRepository<Tenant, Long> {
 
+  boolean existsByPublicKey(String publicKey);
+
   Optional<Tenant> findByPublicKeyAndActiveTrue(String publicKey);
 }
