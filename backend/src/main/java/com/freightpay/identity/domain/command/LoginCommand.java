@@ -15,7 +15,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.Builder;
@@ -39,7 +38,7 @@ public class LoginCommand {
 
   @PostConstruct
   void initializeDummyPasswordHash() {
-    dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    dummyPasswordHash = passwordEncoder.encode("freightpay-invalid-user-dummy-password");
   }
 
   @Transactional(readOnly = true)
@@ -57,7 +56,7 @@ public class LoginCommand {
 
     List<TenantMembership> memberships =
         tenantMembershipRepository.findAllByUserIdAndActiveTrue(user.getId());
-    Map<UUID, Tenant> activeTenants =
+    Map<Long, Tenant> activeTenants =
         tenantRepository
             .findAllById(memberships.stream().map(TenantMembership::getTenantId).toList())
             .stream()

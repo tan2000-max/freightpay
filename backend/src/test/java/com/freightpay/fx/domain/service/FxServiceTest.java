@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.freightpay.common.money.Currency;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class FxServiceTest {
@@ -48,7 +47,7 @@ class FxServiceTest {
 
   private ExchangeRateSnapshot snapshot(String rate) {
     return ExchangeRateSnapshot.builder()
-        .rateId(UUID.fromString("70000000-0000-0000-0000-000000000007"))
+        .rateId(7007L)
         .rate(new BigDecimal(rate))
         .effectiveDate(LocalDate.of(2026, 7, 10))
         .build();

@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.UUID;
 import lombok.Data;
 import org.hibernate.annotations.TenantId;
 
@@ -19,11 +18,11 @@ import org.hibernate.annotations.TenantId;
 @Data
 public class ExchangeRate {
 
-  @Id private UUID id;
+  @Id private Long id;
 
   @TenantId
   @Column(name = "tenant_id", nullable = false, updatable = false)
-  private UUID tenantId;
+  private Long tenantId;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "base_currency", nullable = false, updatable = false)
@@ -43,8 +42,8 @@ public class ExchangeRate {
   private Instant createdAt;
 
   @Column(name = "created_by", updatable = false)
-  private UUID createdBy;
+  private Long createdBy;
 
   @Column(name = "correlation_id", nullable = false, updatable = false)
-  private UUID correlationId;
+  private Long correlationId;
 }

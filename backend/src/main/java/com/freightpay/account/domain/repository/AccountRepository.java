@@ -5,10 +5,9 @@ import com.freightpay.account.domain.entity.AccountPurpose;
 import com.freightpay.common.money.Currency;
 import com.freightpay.common.repository.FreightPayRepository;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 
-public interface AccountRepository extends FreightPayRepository<Account, UUID> {
+public interface AccountRepository extends FreightPayRepository<Account, Long> {
 
   boolean existsByCode(String code);
 
@@ -16,10 +15,10 @@ public interface AccountRepository extends FreightPayRepository<Account, UUID> {
 
   List<Account> findByOrderByIdAsc(Pageable pageable);
 
-  List<Account> findByIdGreaterThanOrderByIdAsc(UUID id, Pageable pageable);
+  List<Account> findByIdGreaterThanOrderByIdAsc(Long id, Pageable pageable);
 
   List<Account> findByActiveOrderByIdAsc(boolean active, Pageable pageable);
 
   List<Account> findByActiveAndIdGreaterThanOrderByIdAsc(
-      boolean active, UUID id, Pageable pageable);
+      boolean active, Long id, Pageable pageable);
 }

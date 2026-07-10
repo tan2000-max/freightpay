@@ -8,7 +8,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 import org.hibernate.annotations.TenantId;
 
@@ -17,11 +16,11 @@ import org.hibernate.annotations.TenantId;
 @Data
 public class Account {
 
-  @Id private UUID id;
+  @Id private Long id;
 
   @TenantId
   @Column(name = "tenant_id", nullable = false, updatable = false)
-  private UUID tenantId;
+  private Long tenantId;
 
   @Column(nullable = false, length = 40, updatable = false)
   private String code;

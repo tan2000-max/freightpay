@@ -90,7 +90,7 @@ GraphQL controllers and the REST webhook controller are adapters. They validate 
 FreightPay mirrors the verified Zeus approach:
 
 1. Authentication establishes a trusted user and tenant membership.
-2. A request executor resolves the internal tenant UUID from that membership.
+2. A request executor resolves the internal tenant Long from that membership.
 3. The executor installs a `TenantContext` and a `CurrentTenantIdentifierResolver` value.
 4. Tenant-owned JPA entities declare a non-null field annotated with `@TenantId`.
 5. Tenant-owned repositories extend `FreightPayRepository<T, ID>`.
@@ -99,6 +99,8 @@ FreightPay mirrors the verified Zeus approach:
 8. Tenant and request contexts are cleared in `finally` blocks.
 9. Database indexes and unique constraints begin with `tenant_id`.
 10. Integration tests persist rows for two tenants and prove both positive visibility and negative isolation.
+
+All internal identities use the Zeus pattern: commands and services inject `IdGenerator<Long>` and call `newId()` on creation. The implementation is a 64-bit Snowflake generator; primary keys, foreign keys, tenant IDs, correlation IDs, session/family IDs, and JWT IDs are all `Long`.
 
 The webhook does not trust an arbitrary `tenant_id`. It uses a public tenant key to locate candidate configuration under a privileged lookup boundary, verifies the tenant-specific signature, then installs the internal tenant context before accessing tenant-owned data.
 

@@ -2,6 +2,7 @@ package com.freightpay.identity.domain.command;
 
 import com.freightpay.audit.domain.command.RecordAuditEventCommand;
 import com.freightpay.audit.domain.command.RecordAuditEventCommand.RecordAuditEventCommandData;
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
 import com.freightpay.identity.domain.command.SelectTenantCommand.ResolvedTenantSelection;
 import com.freightpay.identity.domain.dto.SessionTokens;
@@ -22,7 +23,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +35,7 @@ public class RefreshSessionCommand {
   private static final Duration ABSOLUTE_LIFETIME = Duration.ofDays(30);
 
   private final RefreshSessionRepository refreshSessionRepository;
+  private final IdGenerator<Long> idGenerator;
   private final AppUserRepository appUserRepository;
   private final TenantMembershipRepository tenantMembershipRepository;
   private final TenantRepository tenantRepository;
@@ -49,9 +50,9 @@ public class RefreshSessionCommand {
     Instant now = clock.instant();
     TokenMaterial token = refreshTokenService.issue(selection.getTenantPublicKey());
     RefreshSession session = new RefreshSession();
-    session.setId(UUID.randomUUID());
+    session.setId(idGenerator.newId());
     session.setMembershipId(selection.getMembershipId());
-    session.setFamilyId(UUID.randomUUID());
+    session.setFamilyId(idGenerator.newId());
     session.setTokenHash(token.getTokenHash());
     session.setIssuedAt(now);
     session.setLastUsedAt(now);
@@ -136,7 +137,7 @@ public class RefreshSessionCommand {
 
     TokenMaterial replacementToken = refreshTokenService.issue(tenant.getPublicKey());
     RefreshSession replacement = new RefreshSession();
-    replacement.setId(UUID.randomUUID());
+    replacement.setId(idGenerator.newId());
     replacement.setMembershipId(current.getMembershipId());
     replacement.setFamilyId(current.getFamilyId());
     replacement.setTokenHash(replacementToken.getTokenHash());
@@ -172,11 +173,11 @@ public class RefreshSessionCommand {
   }
 
   private SessionTokens sessionTokens(
-      UUID userId,
-      UUID membershipId,
-      UUID tenantId,
+      Long userId,
+      Long membershipId,
+      Long tenantId,
       String role,
-      UUID sessionId,
+      Long sessionId,
       TokenMaterial refreshToken) {
     IssuedAccessToken accessToken =
         jwtService.issueAccessToken(userId, membershipId, tenantId, role, sessionId);
@@ -188,14 +189,14 @@ public class RefreshSessionCommand {
         .build();
   }
 
-  private void requireCurrentTenant(UUID expectedTenantId) {
-    UUID currentTenantId = TenantContextThreadLocal.requireTenantContext().getTenantId();
+  private void requireCurrentTenant(Long expectedTenantId) {
+    Long currentTenantId = TenantContextThreadLocal.requireTenantContext().getTenantId();
     if (!expectedTenantId.equals(currentTenantId)) {
       throw new IllegalStateException("Resolved membership tenant does not match execution tenant");
     }
   }
 
-  private void revokeFamily(UUID familyId, Instant revokedAt) {
+  private void revokeFamily(Long familyId, Instant revokedAt) {
     var activeSessions = refreshSessionRepository.findAllByFamilyIdAndRevokedAtIsNull(familyId);
     activeSessions.forEach(session -> session.setRevokedAt(revokedAt));
     refreshSessionRepository.saveAll(activeSessions);

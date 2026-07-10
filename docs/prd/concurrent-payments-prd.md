@@ -116,8 +116,8 @@ The public tenant key selects a candidate secret only. A request cannot access t
   "type": "invoice.payment_succeeded",
   "provider": "FREIGHTPAY_DEMO",
   "providerPaymentId": "pay_90210",
-  "invoiceId": "7eb2fa54-18ad-4c31-a0f2-c575a76d02d4",
-  "sourceAccountId": "a72ac648-513e-4b3d-baf4-85201dfd3130",
+  "invoiceId": 744214480891412480,
+  "sourceAccountId": 744214480891412481,
   "amountMinor": 10000,
   "currency": "USD",
   "occurredAt": "2026-07-10T10:30:00Z"
@@ -248,7 +248,7 @@ Conceptual repository contract:
 
 ```java
 @Lock(LockModeType.PESSIMISTIC_WRITE)
-Optional<Invoice> findLockedById(UUID id);
+Optional<Invoice> findLockedById(Long id);
 ```
 
 The method is query-backed and therefore receives Hibernate tenant filtering. A PostgreSQL integration test proves the lock method cannot load another tenant's invoice.

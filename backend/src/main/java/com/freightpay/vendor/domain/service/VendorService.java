@@ -4,7 +4,6 @@ import com.freightpay.vendor.domain.entity.Vendor;
 import com.freightpay.vendor.domain.exception.VendorNotAvailableException;
 import com.freightpay.vendor.domain.exception.VendorNotFoundException;
 import com.freightpay.vendor.domain.repository.VendorRepository;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +15,7 @@ public class VendorService {
   private final VendorRepository vendorRepository;
 
   @Transactional(readOnly = true)
-  public VendorSnapshot snapshot(UUID vendorId) {
+  public VendorSnapshot snapshot(Long vendorId) {
     Vendor vendor =
         vendorRepository
             .findById(vendorId)

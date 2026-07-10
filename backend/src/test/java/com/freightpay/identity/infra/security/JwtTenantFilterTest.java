@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
 import com.freightpay.common.multitenant.TenantIdentifierResolver;
 import java.time.Instant;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -17,10 +16,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 
 class JwtTenantFilterTest {
 
-  private static final UUID USER_ID = UUID.fromString("30000000-0000-0000-0000-000000000003");
-  private static final UUID MEMBERSHIP_ID = UUID.fromString("50000000-0000-0000-0000-000000000005");
-  private static final UUID TENANT_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID SESSION_ID = UUID.fromString("70000000-0000-0000-0000-000000000007");
+  private static final Long USER_ID = 3003L;
+  private static final Long MEMBERSHIP_ID = 5005L;
+  private static final Long TENANT_ID = 1001L;
+  private static final Long SESSION_ID = 7007L;
 
   @AfterEach
   void clearSecurityContext() {
@@ -91,7 +90,7 @@ class JwtTenantFilterTest {
         .issuedAt(now)
         .notBefore(now)
         .expiresAt(now.plusSeconds(900))
-        .jti(UUID.randomUUID().toString())
+        .jti("8008")
         .claim("membership_id", MEMBERSHIP_ID.toString())
         .claim("tenant_id", TENANT_ID.toString())
         .claim("role", "AP_ADMIN")

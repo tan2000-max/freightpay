@@ -94,7 +94,7 @@ Conceptual input:
 
 ```graphql
 input CreateRefundInput {
-  paymentId: UUID!
+  paymentId: Long!
   provider: String!
   providerRefundId: String!
   amountMinor: Long!

@@ -1,8 +1,6 @@
 package com.freightpay.identity.domain.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import com.freightpay.common.security.Sha256;
 import java.security.SecureRandom;
 import java.util.Base64;
 import lombok.Builder;
@@ -36,13 +34,7 @@ public class RefreshTokenService {
   }
 
   public String hash(String rawToken) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
-      return java.util.HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException exception) {
-      throw new IllegalStateException("JVM does not support SHA-256", exception);
-    }
+    return Sha256.hex(rawToken);
   }
 
   private String randomUrlToken(int byteCount) {

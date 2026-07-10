@@ -15,7 +15,6 @@ import com.freightpay.vendor.domain.exception.VendorConflictException;
 import com.freightpay.vendor.domain.service.VendorService;
 import com.freightpay.vendor.domain.service.VendorSnapshot;
 import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +22,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class VendorCommandsIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_A = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID TENANT_B = UUID.fromString("20000000-0000-0000-0000-000000000002");
+  private static final Long TENANT_A = 1001L;
+  private static final Long TENANT_B = 2002L;
 
   @Autowired private ArchiveVendorCommand archiveVendorCommand;
   @Autowired private CommandExecutor commandExecutor;
@@ -115,7 +114,7 @@ class VendorCommandsIntegrationTest extends PostgresIntegrationTest {
         .isInstanceOf(IllegalStateException.class);
   }
 
-  private Vendor create(UUID tenantId, TenantContext actor, String externalReference) {
+  private Vendor create(Long tenantId, TenantContext actor, String externalReference) {
     return commandExecutor
         .executeWithinTenant(
             actor,
@@ -131,7 +130,7 @@ class VendorCommandsIntegrationTest extends PostgresIntegrationTest {
         .getValue();
   }
 
-  private void insertTenant(UUID tenantId, String publicKey) {
+  private void insertTenant(Long tenantId, String publicKey) {
     jdbcClient
         .sql(
             """
@@ -145,23 +144,23 @@ class VendorCommandsIntegrationTest extends PostgresIntegrationTest {
         .update();
   }
 
-  private TenantContext admin(UUID tenantId) {
+  private TenantContext admin(Long tenantId) {
     return actor(tenantId, "AP_ADMIN");
   }
 
-  private TenantContext operator(UUID tenantId) {
+  private TenantContext operator(Long tenantId) {
     return actor(tenantId, "AP_OPERATOR");
   }
 
-  private TenantContext auditor(UUID tenantId) {
+  private TenantContext auditor(Long tenantId) {
     return actor(tenantId, "AUDITOR");
   }
 
-  private TenantContext actor(UUID tenantId, String role) {
+  private TenantContext actor(Long tenantId, String role) {
     return TenantContext.builder()
         .tenantId(tenantId)
-        .userId(UUID.randomUUID())
-        .membershipId(UUID.randomUUID())
+        .userId(3003L)
+        .membershipId(4004L)
         .roles(Set.of(role))
         .build();
   }

@@ -411,7 +411,7 @@ type Money {
 }
 
 type ExchangeRateSnapshot {
-  id: UUID!
+  id: Long!
   baseCurrency: Currency!
   quoteCurrency: Currency!
   rate: BigDecimal!

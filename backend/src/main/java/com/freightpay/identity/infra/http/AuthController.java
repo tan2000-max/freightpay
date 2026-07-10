@@ -14,7 +14,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -134,7 +133,7 @@ public class AuthController {
   @Data
   public static class SelectTenantRequest {
     @NotBlank private String tenantSelectionToken;
-    @NotNull private UUID membershipId;
+    @NotNull private Long membershipId;
   }
 
   @lombok.Builder

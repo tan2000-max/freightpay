@@ -7,7 +7,6 @@ import com.freightpay.identity.domain.repository.AppUserRepository;
 import com.freightpay.identity.domain.repository.TenantMembershipRepository;
 import com.freightpay.identity.domain.repository.TenantRepository;
 import com.freightpay.identity.infra.security.JwtService;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,7 @@ public class SelectTenantCommand {
     if (data == null || data.getMembershipId() == null) {
       throw new ForbiddenException("Membership is not available");
     }
-    UUID userId = jwtService.verifyTenantSelectionToken(data.getTenantSelectionToken());
+    Long userId = jwtService.verifyTenantSelectionToken(data.getTenantSelectionToken());
     appUserRepository
         .findByIdAndActiveTrue(userId)
         .orElseThrow(() -> new ForbiddenException("Membership is not available"));
@@ -55,15 +54,15 @@ public class SelectTenantCommand {
   @Data
   public static class SelectTenantCommandData {
     private String tenantSelectionToken;
-    private UUID membershipId;
+    private Long membershipId;
   }
 
   @Builder
   @Data
   public static class ResolvedTenantSelection {
-    private UUID userId;
-    private UUID membershipId;
-    private UUID tenantId;
+    private Long userId;
+    private Long membershipId;
+    private Long tenantId;
     private String tenantPublicKey;
     private String role;
   }

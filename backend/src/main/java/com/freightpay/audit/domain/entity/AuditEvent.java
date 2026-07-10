@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 import org.hibernate.annotations.TenantId;
 
@@ -14,17 +13,17 @@ import org.hibernate.annotations.TenantId;
 @Data
 public class AuditEvent {
 
-  @Id private UUID id;
+  @Id private Long id;
 
   @TenantId
   @Column(name = "tenant_id", nullable = false, updatable = false)
-  private UUID tenantId;
+  private Long tenantId;
 
   @Column(name = "actor_user_id")
-  private UUID actorUserId;
+  private Long actorUserId;
 
   @Column(name = "actor_membership_id")
-  private UUID actorMembershipId;
+  private Long actorMembershipId;
 
   @Column(nullable = false)
   private String action;
@@ -36,7 +35,7 @@ public class AuditEvent {
   private String targetId;
 
   @Column(name = "correlation_id", nullable = false)
-  private UUID correlationId;
+  private Long correlationId;
 
   @Column(name = "metadata_json", nullable = false)
   private String metadataJson;

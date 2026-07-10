@@ -7,7 +7,6 @@ import com.freightpay.account.domain.entity.Account;
 import com.freightpay.account.domain.query.AccountQueryService;
 import com.freightpay.common.dto.MutationResult;
 import com.freightpay.common.pagination.CursorConnection;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -30,7 +29,7 @@ public class AccountGraphqlController {
   }
 
   @QueryMapping
-  public Account account(@Argument UUID id) {
+  public Account account(@Argument Long id) {
     return accountQueryService.find(id);
   }
 
@@ -41,7 +40,7 @@ public class AccountGraphqlController {
   }
 
   @MutationMapping
-  public AccountPayload archiveAccount(@Argument UUID id) {
+  public AccountPayload archiveAccount(@Argument Long id) {
     MutationResult<Account> result = archiveAccountCommand.execute(id);
     return new AccountPayload(result.getValue(), result.getCorrelationId());
   }
@@ -49,6 +48,6 @@ public class AccountGraphqlController {
   @Value
   public static class AccountPayload {
     Account account;
-    UUID correlationId;
+    Long correlationId;
   }
 }

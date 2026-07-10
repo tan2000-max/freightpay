@@ -6,7 +6,6 @@ import com.freightpay.vendor.domain.entity.Vendor;
 import com.freightpay.vendor.domain.exception.VendorNotFoundException;
 import com.freightpay.vendor.domain.repository.VendorRepository;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -22,7 +21,7 @@ public class VendorQueryService {
   private final VendorRepository vendorRepository;
 
   @Transactional(readOnly = true)
-  public Vendor find(UUID vendorId) {
+  public Vendor find(Long vendorId) {
     return vendorRepository
         .findById(vendorId)
         .orElseThrow(() -> new VendorNotFoundException(vendorId));
@@ -34,7 +33,7 @@ public class VendorQueryService {
     if (requestedSize < 1 || requestedSize > MAX_PAGE_SIZE) {
       throw new IllegalArgumentException("Page size must be between 1 and 100");
     }
-    UUID afterId = after == null ? null : CursorCodec.decode(after);
+    Long afterId = after == null ? null : CursorCodec.decode(after);
     PageRequest pageRequest = PageRequest.of(0, requestedSize + 1);
     List<Vendor> vendors;
     if (active == null) {

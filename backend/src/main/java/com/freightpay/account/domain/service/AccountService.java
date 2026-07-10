@@ -5,7 +5,6 @@ import com.freightpay.account.domain.exception.AccountNotFoundException;
 import com.freightpay.account.domain.exception.AccountNotPostableException;
 import com.freightpay.account.domain.repository.AccountRepository;
 import com.freightpay.common.money.Currency;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +16,7 @@ public class AccountService {
   private final AccountRepository accountRepository;
 
   @Transactional(readOnly = true)
-  public Account requirePostable(UUID accountId, Currency expectedCurrency) {
+  public Account requirePostable(Long accountId, Currency expectedCurrency) {
     Account account =
         accountRepository
             .findById(accountId)

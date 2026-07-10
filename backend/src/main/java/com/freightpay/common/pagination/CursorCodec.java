@@ -2,27 +2,24 @@ package com.freightpay.common.pagination;
 
 import java.nio.ByteBuffer;
 import java.util.Base64;
-import java.util.UUID;
 
 public final class CursorCodec {
 
   private CursorCodec() {}
 
-  public static String encode(UUID id) {
-    ByteBuffer bytes = ByteBuffer.allocate(16);
-    bytes.putLong(id.getMostSignificantBits());
-    bytes.putLong(id.getLeastSignificantBits());
+  public static String encode(Long id) {
+    ByteBuffer bytes = ByteBuffer.allocate(Long.BYTES);
+    bytes.putLong(id);
     return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.array());
   }
 
-  public static UUID decode(String cursor) {
+  public static Long decode(String cursor) {
     try {
       byte[] bytes = Base64.getUrlDecoder().decode(cursor);
-      if (bytes.length != 16) {
+      if (bytes.length != Long.BYTES) {
         throw new InvalidCursorException();
       }
-      ByteBuffer buffer = ByteBuffer.wrap(bytes);
-      return new UUID(buffer.getLong(), buffer.getLong());
+      return ByteBuffer.wrap(bytes).getLong();
     } catch (IllegalArgumentException exception) {
       if (exception instanceof InvalidCursorException invalidCursorException) {
         throw invalidCursorException;

@@ -9,6 +9,7 @@ import com.freightpay.audit.domain.command.RecordAuditEventCommand;
 import com.freightpay.audit.domain.command.RecordAuditEventCommand.RecordAuditEventCommandData;
 import com.freightpay.audit.domain.entity.AuditEvent;
 import com.freightpay.common.dto.MutationResult;
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.money.Currency;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
@@ -21,7 +22,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CreateAccountCommand {
 
   private final AccountRepository accountRepository;
+  private final IdGenerator<Long> idGenerator;
   private final RecordAuditEventCommand recordAuditEventCommand;
   private final CommandValidator commandValidator;
   private final Clock clock;
@@ -63,7 +64,7 @@ public class CreateAccountCommand {
 
     Instant now = Instant.now(clock);
     Account account = new Account();
-    account.setId(UUID.randomUUID());
+    account.setId(idGenerator.newId());
     account.setCode(code);
     account.setName(name);
     account.setAccountType(data.getAccountType());

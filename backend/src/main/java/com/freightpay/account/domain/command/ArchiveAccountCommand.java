@@ -14,7 +14,6 @@ import com.freightpay.identity.domain.exception.ForbiddenException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +27,7 @@ public class ArchiveAccountCommand {
   private final Clock clock;
 
   @Transactional
-  public MutationResult<Account> execute(UUID accountId) {
+  public MutationResult<Account> execute(Long accountId) {
     if (!TenantContextThreadLocal.requireTenantContext().getRoles().contains("AP_ADMIN")) {
       throw new ForbiddenException("Only AP Admin may archive accounts");
     }

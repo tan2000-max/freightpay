@@ -9,7 +9,6 @@ import com.freightpay.vendor.domain.command.UpdateVendorCommand;
 import com.freightpay.vendor.domain.command.UpdateVendorCommand.UpdateVendorCommandData;
 import com.freightpay.vendor.domain.entity.Vendor;
 import com.freightpay.vendor.domain.query.VendorQueryService;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -33,7 +32,7 @@ public class VendorGraphqlController {
   }
 
   @QueryMapping
-  public Vendor vendor(@Argument UUID id) {
+  public Vendor vendor(@Argument Long id) {
     return vendorQueryService.find(id);
   }
 
@@ -50,7 +49,7 @@ public class VendorGraphqlController {
   }
 
   @MutationMapping
-  public VendorPayload archiveVendor(@Argument UUID id) {
+  public VendorPayload archiveVendor(@Argument Long id) {
     MutationResult<Vendor> result = archiveVendorCommand.execute(id);
     return new VendorPayload(result.getValue(), result.getCorrelationId());
   }
@@ -58,6 +57,6 @@ public class VendorGraphqlController {
   @Value
   public static class VendorPayload {
     Vendor vendor;
-    UUID correlationId;
+    Long correlationId;
   }
 }

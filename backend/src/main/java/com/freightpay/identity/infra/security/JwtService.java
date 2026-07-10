@@ -1,11 +1,11 @@
 package com.freightpay.identity.infra.security;
 
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.identity.domain.exception.ForbiddenException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -28,11 +28,12 @@ public class JwtService {
   private static final String TENANT_SELECTION_PURPOSE = "tenant_selection";
 
   private final JwtEncoder jwtEncoder;
+  private final IdGenerator<Long> idGenerator;
   private final JwtDecoder jwtDecoder;
   private final JwtProperties properties;
   private final Clock clock;
 
-  public String issueTenantSelectionToken(UUID userId) {
+  public String issueTenantSelectionToken(Long userId) {
     Instant issuedAt = clock.instant();
     JwtClaimsSet claims =
         baseClaims(userId, issuedAt, TENANT_SELECTION_TOKEN_LIFETIME)
@@ -41,20 +42,20 @@ public class JwtService {
     return encode(claims);
   }
 
-  public UUID verifyTenantSelectionToken(String rawToken) {
+  public Long verifyTenantSelectionToken(String rawToken) {
     try {
       Jwt jwt = jwtDecoder.decode(rawToken);
       if (!TENANT_SELECTION_PURPOSE.equals(jwt.getClaimAsString("purpose"))) {
         throw new ForbiddenException("Tenant selection token is invalid");
       }
-      return UUID.fromString(jwt.getSubject());
+      return Long.valueOf(jwt.getSubject());
     } catch (JwtException | IllegalArgumentException exception) {
       throw new ForbiddenException("Tenant selection token is invalid");
     }
   }
 
   public IssuedAccessToken issueAccessToken(
-      UUID userId, UUID membershipId, UUID tenantId, String role, UUID sessionId) {
+      Long userId, Long membershipId, Long tenantId, String role, Long sessionId) {
     Instant issuedAt = clock.instant();
     Instant expiresAt = issuedAt.plus(ACCESS_TOKEN_LIFETIME);
     JwtClaimsSet claims =
@@ -67,7 +68,7 @@ public class JwtService {
     return IssuedAccessToken.builder().value(encode(claims)).expiresAt(expiresAt).build();
   }
 
-  private JwtClaimsSet.Builder baseClaims(UUID userId, Instant issuedAt, Duration lifetime) {
+  private JwtClaimsSet.Builder baseClaims(Long userId, Instant issuedAt, Duration lifetime) {
     return JwtClaimsSet.builder()
         .issuer(properties.getIssuer())
         .audience(List.of(properties.getAudience()))
@@ -75,7 +76,7 @@ public class JwtService {
         .issuedAt(issuedAt)
         .notBefore(issuedAt)
         .expiresAt(issuedAt.plus(lifetime))
-        .id(UUID.randomUUID().toString());
+        .id(idGenerator.newId().toString());
   }
 
   private String encode(JwtClaimsSet claims) {

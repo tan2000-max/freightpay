@@ -1,7 +1,6 @@
 package com.freightpay.common.pagination;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Function;
 import lombok.Value;
 
@@ -11,7 +10,7 @@ public class CursorConnection<T> {
   PageInfo pageInfo;
 
   public static <T> CursorConnection<T> from(
-      List<T> fetchedNodes, int requestedSize, Function<T, UUID> idExtractor) {
+      List<T> fetchedNodes, int requestedSize, Function<T, Long> idExtractor) {
     boolean hasNextPage = fetchedNodes.size() > requestedSize;
     List<T> pageNodes =
         hasNextPage ? fetchedNodes.subList(0, requestedSize) : List.copyOf(fetchedNodes);

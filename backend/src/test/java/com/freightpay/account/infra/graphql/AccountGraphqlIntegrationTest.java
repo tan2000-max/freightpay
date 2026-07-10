@@ -6,7 +6,6 @@ import com.freightpay.common.command.CommandExecutor;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.support.PostgresIntegrationTest;
 import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class AccountGraphqlIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
+  private static final Long TENANT_ID = 1001L;
 
   @Autowired private CommandExecutor commandExecutor;
   @Autowired private ExecutionGraphQlService executionGraphQlService;
@@ -41,8 +40,8 @@ class AccountGraphqlIntegrationTest extends PostgresIntegrationTest {
     admin =
         TenantContext.builder()
             .tenantId(TENANT_ID)
-            .userId(UUID.randomUUID())
-            .membershipId(UUID.randomUUID())
+            .userId(3003L)
+            .membershipId(4004L)
             .roles(Set.of("AP_ADMIN"))
             .build();
   }
@@ -52,7 +51,7 @@ class AccountGraphqlIntegrationTest extends PostgresIntegrationTest {
     GraphQlTester.Response response = createAccount("CASH-USD");
 
     response.path("createAccount.account.code").entity(String.class).isEqualTo("CASH-USD");
-    response.path("createAccount.correlationId").entity(String.class).satisfies(UUID::fromString);
+    response.path("createAccount.correlationId").entity(String.class).satisfies(Long::valueOf);
   }
 
   @Test

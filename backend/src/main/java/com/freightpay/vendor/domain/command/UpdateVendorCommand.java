@@ -24,7 +24,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -90,7 +89,7 @@ public class UpdateVendorCommand {
   @Builder
   @Data
   public static class UpdateVendorCommandData {
-    @NotNull private UUID vendorId;
+    @NotNull private Long vendorId;
 
     @NotBlank
     @Size(max = 160)

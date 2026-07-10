@@ -12,7 +12,6 @@ import com.freightpay.vendor.domain.repository.VendorRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +25,7 @@ public class ArchiveVendorCommand {
   private final Clock clock;
 
   @Transactional
-  public MutationResult<Vendor> execute(UUID vendorId) {
+  public MutationResult<Vendor> execute(Long vendorId) {
     if (!TenantContextThreadLocal.requireTenantContext().getRoles().contains("AP_ADMIN")) {
       throw new ForbiddenException("Only AP Admin may archive vendors");
     }

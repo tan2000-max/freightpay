@@ -13,7 +13,6 @@ import com.freightpay.identity.domain.exception.RefreshTokenReuseException;
 import com.freightpay.identity.domain.exception.RevokedSessionException;
 import com.freightpay.support.PostgresIntegrationTest;
 import java.time.Duration;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +23,12 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 class AuthServiceIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_A = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID TENANT_B = UUID.fromString("20000000-0000-0000-0000-000000000002");
-  private static final UUID USER_ID = UUID.fromString("30000000-0000-0000-0000-000000000003");
-  private static final UUID OTHER_USER_ID = UUID.fromString("40000000-0000-0000-0000-000000000004");
-  private static final UUID MEMBERSHIP_A = UUID.fromString("50000000-0000-0000-0000-000000000005");
-  private static final UUID MEMBERSHIP_B = UUID.fromString("60000000-0000-0000-0000-000000000006");
+  private static final Long TENANT_A = 1001L;
+  private static final Long TENANT_B = 2002L;
+  private static final Long USER_ID = 3003L;
+  private static final Long OTHER_USER_ID = 4004L;
+  private static final Long MEMBERSHIP_A = 5005L;
+  private static final Long MEMBERSHIP_B = 6006L;
 
   @Autowired private AuthService authService;
   @Autowired private JdbcClient jdbcClient;
@@ -181,7 +180,7 @@ class AuthServiceIntegrationTest extends PostgresIntegrationTest {
     return LoginCommandData.builder().email(email).password(password).build();
   }
 
-  private void insertTenant(UUID id, String publicKey, String name, boolean active) {
+  private void insertTenant(Long id, String publicKey, String name, boolean active) {
     jdbcClient
         .sql(
             """
@@ -198,7 +197,7 @@ class AuthServiceIntegrationTest extends PostgresIntegrationTest {
         .update();
   }
 
-  private void insertUser(UUID id, String email, String password, boolean active) {
+  private void insertUser(Long id, String email, String password, boolean active) {
     jdbcClient
         .sql(
             """
@@ -217,7 +216,7 @@ class AuthServiceIntegrationTest extends PostgresIntegrationTest {
         .update();
   }
 
-  private void insertMembership(UUID id, UUID tenantId, UUID userId, String role, boolean active) {
+  private void insertMembership(Long id, Long tenantId, Long userId, String role, boolean active) {
     jdbcClient
         .sql(
             """

@@ -15,7 +15,8 @@
 - Mirror Zeus package structure inside each bounded context: `domain/entity`, `domain/repository`, `domain/command`, `domain/query`, `domain/service`, and `infra/<adapter>`; never flatten entities, repositories, commands, and transport adapters into one package.
 - Use Lombok in the Zeus style: JPA entities use `@Data`, command input classes use `@Data @Builder`, and Spring components use `@RequiredArgsConstructor` with `final` dependencies for constructor injection without boilerplate.
 - Shared cross-cutting code belongs under `common/` (`common/multitenant`, `common/repository`, `common/command`, `common/config`, `common/money`, `common/error`, and `common/pagination`).
-- Every tenant-owned JPA entity has a non-null `UUID tenantId` annotated with Hibernate `@TenantId`.
+- Every internal identifier, foreign key, correlation ID, session/family ID, and JWT ID is a Snowflake-generated `Long`; no alternate identifier type is used internally.
+- Every tenant-owned JPA entity has a non-null `Long tenantId` annotated with Hibernate `@TenantId`.
 - Every tenant-owned repository extends `FreightPayRepository`; application repositories use derived queries or JPQL and no native SQL.
 - Tenant context derives from authenticated membership or verified webhook configuration, never from a business input tenant ID, and is cleared in `finally`.
 - Money is signed 64-bit integer minor units; rates are `BigDecimal`; binary floating-point is prohibited for authoritative arithmetic.
@@ -37,6 +38,7 @@ backend/src/main/java/com/freightpay/
 ├── common/
 │   ├── command/          tenant-aware command execution boundary
 │   ├── config/           clocks and GraphQL scalar wiring
+│   ├── idgen/            Zeus-style IdGenerator<Long> and Snowflake implementation
 │   ├── multitenant/      thread-local context and Hibernate resolver
 │   ├── repository/       Zeus-style tenant-safe base repository
 │   ├── money/            exact money and FX allocation primitives
@@ -171,7 +173,7 @@ git commit -m "build: scaffold FreightPay applications"
 - Create: `backend/src/test/java/com/freightpay/common/multitenant/TenantIsolationIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `CommandExecutor.executeWithinTenant(TenantContext, Command<T>)`, `TenantContextThreadLocal.requireTenantContext()`, and tenant-filtered `FreightPayRepository<T, UUID>`.
+- Produces: `CommandExecutor.executeWithinTenant(TenantContext, Command<T>)`, `TenantContextThreadLocal.requireTenantContext()`, and tenant-filtered `FreightPayRepository<T, Long>`.
 - Produces: shared Testcontainers PostgreSQL 17 base test.
 
 - [ ] **Step 1: Write the two-tenant isolation and cleanup tests**
@@ -179,7 +181,7 @@ git commit -m "build: scaffold FreightPay applications"
 ```java
 @Test
 void findByIdCannotCrossTenantBoundary() {
-    UUID eventId = commandExecutor.executeWithinTenant(systemTenant(TENANT_A),
+    Long eventId = commandExecutor.executeWithinTenant(systemTenant(TENANT_A),
             () -> recordAuditEventCommand.execute(data("TENANT_PROBE", TENANT_A)).getId());
     commandExecutor.executeWithinTenant(systemTenant(TENANT_B),
             () -> assertThat(auditEventRepository.findById(eventId)).isEmpty());
@@ -207,10 +209,10 @@ Expected: FAIL on missing tenant classes and migration.
 @Builder
 @Data
 public class TenantContext {
-    private UUID tenantId;
-    private UUID userId;
-    private UUID membershipId;
-    private UUID sessionId;
+    private Long tenantId;
+    private Long userId;
+    private Long membershipId;
+    private Long sessionId;
     @Builder.Default private Set<String> roles = Set.of();
 }
 ```
@@ -221,7 +223,7 @@ public class TenantContext {
 public class AuditEvent {
     @TenantId
     @Column(name = "tenant_id", nullable = false, updatable = false)
-    private UUID tenantId;
+    private Long tenantId;
 }
 ```
 
@@ -488,9 +490,9 @@ Expected: FAIL because journals, posting engine, and migration are absent.
 - [ ] **Step 3: Implement the only journal persistence gateway**
 
 ```java
-public record PostingLine(UUID accountId, EntrySide side, long nativeAmountMinor,
+public record PostingLine(Long accountId, EntrySide side, long nativeAmountMinor,
                           Currency nativeCurrency, long baseAmountMinor,
-                          Currency baseCurrency, UUID rateVersionId, BigDecimal rateValue) {
+                          Currency baseCurrency, Long rateVersionId, BigDecimal rateValue) {
     public PostingLine {
         if (nativeAmountMinor <= 0 || baseAmountMinor <= 0) {
             throw new AmountBelowMinimumEffectException();
@@ -529,7 +531,7 @@ git commit -m "feat: implement append only ledger"
 **Interfaces:**
 - Produces: `Invoice createDraft`, `Invoice updateDraft`, `SentInvoice send(InvoiceId)`.
 - Produces: `InvoiceFinancials(total, settlementTotal, baseTotal, outstanding)` used by payments/refunds.
-- Produces: `findLockedById(UUID)` with `PESSIMISTIC_WRITE` and automatic tenant filtering.
+- Produces: `findLockedById(Long)` with `PESSIMISTIC_WRITE` and automatic tenant filtering.
 
 - [ ] **Step 1: Write send atomicity and snapshot tests**
 

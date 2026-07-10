@@ -10,7 +10,6 @@ import com.freightpay.audit.domain.repository.AuditEventRepository;
 import com.freightpay.common.command.CommandExecutor;
 import com.freightpay.support.PostgresIntegrationTest;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,8 +18,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_A = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID TENANT_B = UUID.fromString("20000000-0000-0000-0000-000000000002");
+  private static final Long TENANT_A = 1001L;
+  private static final Long TENANT_B = 2002L;
 
   @Autowired private AuditEventRepository auditEventRepository;
   @Autowired private RecordAuditEventCommand recordAuditEventCommand;
@@ -36,7 +35,7 @@ class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
 
   @Test
   void findByIdCannotCrossTenantBoundary() {
-    UUID eventId =
+    Long eventId =
         commandExecutor.executeWithinTenant(
             systemTenant(TENANT_A), () -> record("TENANT_PROBE", TENANT_A).getId());
 
@@ -75,7 +74,7 @@ class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
 
   @Test
   void identifierDeletionCannotCrossTenantBoundary() {
-    UUID eventId =
+    Long eventId =
         commandExecutor.executeWithinTenant(
             systemTenant(TENANT_A), () -> record("KEEP_A", TENANT_A).getId());
 
@@ -165,7 +164,7 @@ class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
         });
   }
 
-  private AuditEvent record(String action, UUID targetId) {
+  private AuditEvent record(String action, Long targetId) {
     return recordAuditEventCommand.execute(
         RecordAuditEventCommandData.builder()
             .action(action)
@@ -175,11 +174,11 @@ class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
             .build());
   }
 
-  private TenantContext systemTenant(UUID tenantId) {
+  private TenantContext systemTenant(Long tenantId) {
     return TenantContext.builder().tenantId(tenantId).roles(java.util.Set.of("SYSTEM")).build();
   }
 
-  private void insertTenant(UUID id, String publicKey, String timeZone, String baseCurrency) {
+  private void insertTenant(Long id, String publicKey, String timeZone, String baseCurrency) {
     jdbcClient
         .sql(
             """

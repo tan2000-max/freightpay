@@ -4,6 +4,7 @@ import com.freightpay.audit.domain.command.RecordAuditEventCommand;
 import com.freightpay.audit.domain.command.RecordAuditEventCommand.RecordAuditEventCommandData;
 import com.freightpay.audit.domain.entity.AuditEvent;
 import com.freightpay.common.dto.MutationResult;
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.money.Currency;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
@@ -22,7 +23,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CreateVendorCommand {
 
   private final VendorRepository vendorRepository;
+  private final IdGenerator<Long> idGenerator;
   private final RecordAuditEventCommand recordAuditEventCommand;
   private final CommandValidator commandValidator;
   private final Clock clock;
@@ -56,7 +57,7 @@ public class CreateVendorCommand {
 
     Instant now = Instant.now(clock);
     Vendor vendor = new Vendor();
-    vendor.setId(UUID.randomUUID());
+    vendor.setId(idGenerator.newId());
     vendor.setName(TextNormalizer.display(data.getName()));
     vendor.setExternalReference(externalReference);
     vendor.setExternalReferenceNormalized(normalizedReference);

@@ -6,7 +6,6 @@ import com.freightpay.account.domain.repository.AccountRepository;
 import com.freightpay.common.pagination.CursorCodec;
 import com.freightpay.common.pagination.CursorConnection;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -22,7 +21,7 @@ public class AccountQueryService {
   private final AccountRepository accountRepository;
 
   @Transactional(readOnly = true)
-  public Account find(UUID accountId) {
+  public Account find(Long accountId) {
     return accountRepository
         .findById(accountId)
         .orElseThrow(() -> new AccountNotFoundException(accountId));
@@ -34,7 +33,7 @@ public class AccountQueryService {
     if (requestedSize < 1 || requestedSize > MAX_PAGE_SIZE) {
       throw new IllegalArgumentException("Page size must be between 1 and 100");
     }
-    UUID afterId = after == null ? null : CursorCodec.decode(after);
+    Long afterId = after == null ? null : CursorCodec.decode(after);
     PageRequest pageRequest = PageRequest.of(0, requestedSize + 1);
     List<Account> accounts;
     if (active == null) {

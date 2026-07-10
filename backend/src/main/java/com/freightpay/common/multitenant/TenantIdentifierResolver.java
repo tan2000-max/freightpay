@@ -1,7 +1,6 @@
 package com.freightpay.common.multitenant;
 
 import java.util.Map;
-import java.util.UUID;
 import org.hibernate.cfg.MultiTenancySettings;
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
@@ -9,15 +8,15 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TenantIdentifierResolver
-    implements CurrentTenantIdentifierResolver<UUID>, HibernatePropertiesCustomizer {
+    implements CurrentTenantIdentifierResolver<Long>, HibernatePropertiesCustomizer {
 
-  public static final UUID UNSCOPED_TENANT_ID = new UUID(0L, 0L);
-  public static final UUID ROOT_TENANT_ID = new UUID(Long.MAX_VALUE, Long.MAX_VALUE);
+  public static final Long UNSCOPED_TENANT_ID = 0L;
+  public static final Long ROOT_TENANT_ID = Long.MAX_VALUE;
 
-  private static final ThreadLocal<UUID> TENANT_ID = new ThreadLocal<>();
+  private static final ThreadLocal<Long> TENANT_ID = new ThreadLocal<>();
 
   @Override
-  public UUID resolveCurrentTenantIdentifier() {
+  public Long resolveCurrentTenantIdentifier() {
     return TENANT_ID.get() != null ? TENANT_ID.get() : UNSCOPED_TENANT_ID;
   }
 
@@ -27,7 +26,7 @@ public class TenantIdentifierResolver
   }
 
   @Override
-  public boolean isRoot(UUID tenantId) {
+  public boolean isRoot(Long tenantId) {
     return ROOT_TENANT_ID.equals(tenantId);
   }
 
@@ -36,7 +35,7 @@ public class TenantIdentifierResolver
     hibernateProperties.put(MultiTenancySettings.MULTI_TENANT_IDENTIFIER_RESOLVER, this);
   }
 
-  public void setTenantId(UUID tenantId) {
+  public void setTenantId(Long tenantId) {
     TENANT_ID.set(tenantId);
   }
 

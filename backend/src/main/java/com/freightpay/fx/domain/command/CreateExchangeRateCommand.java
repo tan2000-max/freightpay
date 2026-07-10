@@ -2,6 +2,7 @@ package com.freightpay.fx.domain.command;
 
 import com.freightpay.audit.domain.command.RecordAuditEventCommand;
 import com.freightpay.audit.domain.command.RecordAuditEventCommand.RecordAuditEventCommandData;
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.money.Currency;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
@@ -18,7 +19,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CreateExchangeRateCommand {
 
   private final ExchangeRateRepository exchangeRateRepository;
+  private final IdGenerator<Long> idGenerator;
   private final TenantRepository tenantRepository;
   private final RecordAuditEventCommand recordAuditEventCommand;
   private final Clock clock;
@@ -76,14 +77,14 @@ public class CreateExchangeRateCommand {
             });
 
     ExchangeRate rate = new ExchangeRate();
-    rate.setId(UUID.randomUUID());
+    rate.setId(idGenerator.newId());
     rate.setBaseCurrency(Currency.USD);
     rate.setQuoteCurrency(Currency.CAD);
     rate.setRate(canonicalRate);
     rate.setEffectiveDate(data.getEffectiveDate());
     rate.setCreatedAt(Instant.now(clock));
     rate.setCreatedBy(tenantContext.getUserId());
-    rate.setCorrelationId(UUID.randomUUID());
+    rate.setCorrelationId(idGenerator.newId());
     ExchangeRate saved = exchangeRateRepository.save(rate);
 
     recordAuditEventCommand.execute(

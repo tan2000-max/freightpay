@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,11 +37,11 @@ public class JwtTenantFilter extends OncePerRequestFilter {
       String role = jwtAuthentication.getToken().getClaimAsString("role");
       tenantContext =
           TenantContext.builder()
-              .userId(UUID.fromString(jwtAuthentication.getToken().getSubject()))
+              .userId(Long.valueOf(jwtAuthentication.getToken().getSubject()))
               .membershipId(
-                  UUID.fromString(jwtAuthentication.getToken().getClaimAsString("membership_id")))
-              .tenantId(UUID.fromString(jwtAuthentication.getToken().getClaimAsString("tenant_id")))
-              .sessionId(UUID.fromString(jwtAuthentication.getToken().getClaimAsString("sid")))
+                  Long.valueOf(jwtAuthentication.getToken().getClaimAsString("membership_id")))
+              .tenantId(Long.valueOf(jwtAuthentication.getToken().getClaimAsString("tenant_id")))
+              .sessionId(Long.valueOf(jwtAuthentication.getToken().getClaimAsString("sid")))
               .roles(Set.of(role))
               .build();
     } catch (IllegalArgumentException | NullPointerException exception) {

@@ -55,7 +55,7 @@ class AuthControllerTest {
                     """
                     {
                       "tenantSelectionToken": "selection-jwt",
-                      "membershipId": "50000000-0000-0000-0000-000000000005"
+                      "membershipId": 5005
                     }
                     """))
         .andExpect(status().isOk())

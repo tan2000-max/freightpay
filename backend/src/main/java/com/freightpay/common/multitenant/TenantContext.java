@@ -1,7 +1,6 @@
 package com.freightpay.common.multitenant;
 
 import java.util.Set;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 
@@ -10,10 +9,10 @@ import lombok.Data;
 @Data
 public class TenantContext {
 
-  private UUID tenantId;
-  private UUID userId;
-  private UUID membershipId;
-  private UUID sessionId;
+  private Long tenantId;
+  private Long userId;
+  private Long membershipId;
+  private Long sessionId;
 
   @Builder.Default private Set<String> roles = Set.of();
 

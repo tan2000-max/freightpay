@@ -352,8 +352,8 @@ Manual posting uses an explicit input rather than accepting arbitrary ledger ent
 ```graphql
 input PostManualJournalInput {
   clientReference: String!
-  debitAccountId: UUID!
-  creditAccountId: UUID!
+  debitAccountId: Long!
+  creditAccountId: Long!
   amountMinor: Long!
   currency: Currency!
   effectiveDate: Date!

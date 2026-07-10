@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 
 @Entity
@@ -13,7 +12,7 @@ import lombok.Data;
 @Data
 public class Tenant {
 
-  @Id private UUID id;
+  @Id private Long id;
 
   @Column(name = "public_key", nullable = false, unique = true)
   private String publicKey;

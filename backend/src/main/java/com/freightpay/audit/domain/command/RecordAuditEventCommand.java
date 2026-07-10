@@ -2,13 +2,13 @@ package com.freightpay.audit.domain.command;
 
 import com.freightpay.audit.domain.entity.AuditEvent;
 import com.freightpay.audit.domain.repository.AuditEventRepository;
+import com.freightpay.common.idgen.IdGenerator;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 public class RecordAuditEventCommand {
 
   private final AuditEventRepository auditEventRepository;
+  private final IdGenerator<Long> idGenerator;
   private final Clock clock;
   private final ObjectMapper objectMapper;
 
@@ -30,13 +31,14 @@ public class RecordAuditEventCommand {
     TenantContext tenantContext = TenantContextThreadLocal.requireTenantContext();
 
     AuditEvent event = new AuditEvent();
-    event.setId(UUID.randomUUID());
+    event.setId(idGenerator.newId());
     event.setActorUserId(tenantContext.getUserId());
     event.setActorMembershipId(tenantContext.getMembershipId());
     event.setAction(data.getAction());
     event.setTargetType(data.getTargetType());
     event.setTargetId(String.valueOf(data.getTargetId()));
-    event.setCorrelationId(UUID.randomUUID());
+    event.setCorrelationId(
+        data.getCorrelationId() == null ? idGenerator.newId() : data.getCorrelationId());
     event.setMetadataJson(serialize(data.getMetadata()));
     event.setOccurredAt(Instant.now(clock));
     return auditEventRepository.save(event);
@@ -56,6 +58,7 @@ public class RecordAuditEventCommand {
     private String action;
     private String targetType;
     private Object targetId;
+    private Long correlationId;
 
     @Builder.Default private Map<String, ?> metadata = Map.of();
   }

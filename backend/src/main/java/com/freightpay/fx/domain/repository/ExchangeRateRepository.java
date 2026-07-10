@@ -4,9 +4,8 @@ import com.freightpay.common.repository.FreightPayRepository;
 import com.freightpay.fx.domain.entity.ExchangeRate;
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.UUID;
 
-public interface ExchangeRateRepository extends FreightPayRepository<ExchangeRate, UUID> {
+public interface ExchangeRateRepository extends FreightPayRepository<ExchangeRate, Long> {
 
   Optional<ExchangeRate> findFirstByEffectiveDateLessThanEqualOrderByEffectiveDateDesc(
       LocalDate effectiveDate);

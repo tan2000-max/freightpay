@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 
 @Entity
@@ -13,7 +12,7 @@ import lombok.Data;
 @Data
 public class AppUser {
 
-  @Id private UUID id;
+  @Id private Long id;
 
   @Column(name = "email_normalized", nullable = false, unique = true)
   private String emailNormalized;

@@ -18,7 +18,6 @@ import com.freightpay.identity.domain.exception.ForbiddenException;
 import com.freightpay.support.PostgresIntegrationTest;
 import jakarta.persistence.EntityManager;
 import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 class AccountCommandsIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_A = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID TENANT_B = UUID.fromString("20000000-0000-0000-0000-000000000002");
+  private static final Long TENANT_A = 1001L;
+  private static final Long TENANT_B = 2002L;
 
   @Autowired private AccountRepository accountRepository;
   @Autowired private AccountService accountService;
@@ -145,12 +144,12 @@ class AccountCommandsIntegrationTest extends PostgresIntegrationTest {
         .isInstanceOf(AccountConflictException.class);
   }
 
-  private Account create(UUID tenantId, TenantContext actor, String code, AccountType accountType) {
+  private Account create(Long tenantId, TenantContext actor, String code, AccountType accountType) {
     return create(tenantId, actor, code, accountType, AccountPurpose.GENERAL);
   }
 
   private Account create(
-      UUID tenantId,
+      Long tenantId,
       TenantContext actor,
       String code,
       AccountType accountType,
@@ -170,7 +169,7 @@ class AccountCommandsIntegrationTest extends PostgresIntegrationTest {
         .getValue();
   }
 
-  private void insertTenant(UUID tenantId, String publicKey, String baseCurrency) {
+  private void insertTenant(Long tenantId, String publicKey, String baseCurrency) {
     jdbcClient
         .sql(
             """
@@ -185,19 +184,19 @@ class AccountCommandsIntegrationTest extends PostgresIntegrationTest {
         .update();
   }
 
-  private TenantContext admin(UUID tenantId) {
+  private TenantContext admin(Long tenantId) {
     return actor(tenantId, "AP_ADMIN");
   }
 
-  private TenantContext operator(UUID tenantId) {
+  private TenantContext operator(Long tenantId) {
     return actor(tenantId, "AP_OPERATOR");
   }
 
-  private TenantContext actor(UUID tenantId, String role) {
+  private TenantContext actor(Long tenantId, String role) {
     return TenantContext.builder()
         .tenantId(tenantId)
-        .userId(UUID.randomUUID())
-        .membershipId(UUID.randomUUID())
+        .userId(3003L)
+        .membershipId(4004L)
         .roles(Set.of(role))
         .build();
   }

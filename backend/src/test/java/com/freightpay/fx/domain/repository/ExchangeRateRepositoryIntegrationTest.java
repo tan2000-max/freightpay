@@ -15,7 +15,6 @@ import com.freightpay.identity.domain.exception.ForbiddenException;
 import com.freightpay.support.PostgresIntegrationTest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +22,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class ExchangeRateRepositoryIntegrationTest extends PostgresIntegrationTest {
 
-  private static final UUID TENANT_A = UUID.fromString("10000000-0000-0000-0000-000000000001");
-  private static final UUID TENANT_B = UUID.fromString("20000000-0000-0000-0000-000000000002");
+  private static final Long TENANT_A = 1001L;
+  private static final Long TENANT_B = 2002L;
 
   @Autowired private CommandExecutor commandExecutor;
   @Autowired private CreateExchangeRateCommand createExchangeRateCommand;
@@ -100,19 +99,19 @@ class ExchangeRateRepositoryIntegrationTest extends PostgresIntegrationTest {
         .isInstanceOf(ForbiddenException.class);
   }
 
-  private TenantContext systemTenant(UUID tenantId) {
+  private TenantContext systemTenant(Long tenantId) {
     return TenantContext.builder().tenantId(tenantId).roles(java.util.Set.of("SYSTEM")).build();
   }
 
-  private TenantContext userTenant(UUID tenantId, String role) {
+  private TenantContext userTenant(Long tenantId, String role) {
     return TenantContext.builder()
         .tenantId(tenantId)
-        .userId(UUID.fromString("30000000-0000-0000-0000-000000000003"))
+        .userId(3003L)
         .roles(java.util.Set.of(role))
         .build();
   }
 
-  private void insertTenant(UUID id, String publicKey) {
+  private void insertTenant(Long id, String publicKey) {
     jdbcClient
         .sql(
             """
@@ -127,7 +126,7 @@ class ExchangeRateRepositoryIntegrationTest extends PostgresIntegrationTest {
         .update();
   }
 
-  private void insertRate(UUID tenantId, String rate, LocalDate effectiveDate) {
+  private void insertRate(Long tenantId, String rate, LocalDate effectiveDate) {
     jdbcClient
         .sql(
             """
@@ -138,11 +137,11 @@ class ExchangeRateRepositoryIntegrationTest extends PostgresIntegrationTest {
                 :id, :tenantId, 'USD', 'CAD', :rate, :effectiveDate, now(), :correlationId
             )
             """)
-        .param("id", UUID.randomUUID())
+        .param("id", tenantId * 100_000 + effectiveDate.toEpochDay())
         .param("tenantId", tenantId)
         .param("rate", new java.math.BigDecimal(rate))
         .param("effectiveDate", effectiveDate)
-        .param("correlationId", UUID.randomUUID())
+        .param("correlationId", tenantId * 100_000 + effectiveDate.toEpochDay() + 10_000)
         .update();
   }
 }
