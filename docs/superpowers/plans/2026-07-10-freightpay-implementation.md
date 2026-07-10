@@ -521,18 +521,20 @@ git commit -m "feat: implement append only ledger"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V4__invoices.sql`
-- Create: `backend/src/main/java/com/freightpay/invoices/Invoice.java`, `InvoiceLine.java`, `InvoiceState.java`, `InvoiceViewStatus.java`
-- Create: `backend/src/main/java/com/freightpay/invoices/InvoiceRepository.java`
-- Create: `backend/src/main/java/com/freightpay/invoices/InvoiceDraftService.java`, `InvoiceSendService.java`, `InvoiceQueryService.java`
-- Create: `backend/src/main/java/com/freightpay/invoices/InvoiceGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/domain/entity/Invoice.java`, `InvoiceLine.java`, `InvoiceState.java`, `InvoiceViewStatus.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/domain/repository/InvoiceRepository.java`, `InvoiceLineRepository.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/domain/command/CreateInvoiceDraftCommand.java`, `UpdateInvoiceDraftCommand.java`, `SendInvoiceCommand.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/domain/service/InvoiceDraftService.java`, `InvoiceStatusPolicy.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/domain/query/InvoiceQueryService.java`
+- Create: `backend/src/main/java/com/freightpay/invoice/infra/graphql/InvoiceGraphqlController.java`
 - Create: `backend/src/main/resources/graphql/invoices.graphqls`
-- Create: `backend/src/test/java/com/freightpay/invoices/InvoiceDraftServiceTest.java`
-- Create: `backend/src/test/java/com/freightpay/invoices/InvoiceSendIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/invoices/InvoiceStatusTest.java`
+- Create: `backend/src/test/java/com/freightpay/invoice/domain/command/InvoiceLifecycleIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/invoice/domain/service/InvoiceStatusPolicyTest.java`
+- Create: `backend/src/test/java/com/freightpay/invoice/infra/graphql/InvoiceGraphqlIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `Invoice createDraft`, `Invoice updateDraft`, `SentInvoice send(InvoiceId)`.
-- Produces: `InvoiceFinancials(total, settlementTotal, baseTotal, outstanding)` used by payments/refunds.
+- Produces: `MutationResult<Invoice>` from create, update, and send commands.
+- Persists invoice, settlement, and base totals used by payments and refunds.
 - Produces: `findLockedById(Long)` with `PESSIMISTIC_WRITE` and automatic tenant filtering.
 
 - [ ] **Step 1: Write send atomicity and snapshot tests**
@@ -561,7 +563,7 @@ void overdueUsesTenantZoneAndInjectedClock() {
 
 - [ ] **Step 2: Verify invoice tests fail**
 
-Run: `cd backend && ./mvnw -Dtest='InvoiceDraftServiceTest,InvoiceSendIntegrationTest,InvoiceStatusTest' test`
+Run: `cd backend && ./mvnw -Dtest='InvoiceLifecycleIntegrationTest,InvoiceStatusPolicyTest,InvoiceGraphqlIntegrationTest' test`
 Expected: FAIL on missing invoice model and schema.
 
 - [ ] **Step 3: Implement draft/send state machine**
@@ -570,7 +572,7 @@ Invoice number normalization is Unicode NFKC, trimmed, whitespace-collapsed, and
 
 - [ ] **Step 4: Verify lifecycle and rollback**
 
-Run: `cd backend && ./mvnw -Dtest='InvoiceDraftServiceTest,InvoiceSendIntegrationTest,InvoiceStatusTest' test`
+Run: `cd backend && ./mvnw -Dtest='InvoiceLifecycleIntegrationTest,InvoiceStatusPolicyTest,InvoiceGraphqlIntegrationTest' test`
 Expected: PASS for unique vendor invoice number, invalid line rejection, send replay, immutable sent fields, failed-post rollback, daily-rate lock, and derived Overdue.
 
 - [ ] **Step 5: Commit**

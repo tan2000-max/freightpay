@@ -1,0 +1,101 @@
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+}
+
+type InvoiceLine {
+  id: ID!
+  sequence: Int!
+  description: String!
+  quantity: BigDecimal!
+  unitPriceMinor: Long!
+  lineTotalMinor: Long!
+  baseAmountMinor: Long
+  expenseAccountId: ID!
+}
+
+type Invoice {
+  id: ID!
+  vendorId: ID!
+  invoiceNumber: String!
+  invoiceDate: Date!
+  dueDate: Date!
+  invoiceCurrency: Currency!
+  settlementCurrency: Currency!
+  status: InvoiceStatus!
+  notes: String
+  invoiceTotalMinor: Long!
+  settlementTotalMinor: Long
+  baseTotalMinor: Long
+  rateVersionId: ID
+  rateValue: BigDecimal
+  rateEffectiveDate: Date
+  vendorNameSnapshot: String
+  vendorReferenceSnapshot: String
+  vendorEmailSnapshot: String
+  apAccountId: ID
+  journalId: ID
+  sentAt: DateTime
+  sentBy: ID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  lines: [InvoiceLine!]!
+}
+
+type InvoiceEdge {
+  cursor: String!
+  node: Invoice!
+}
+
+type InvoiceConnection {
+  edges: [InvoiceEdge!]!
+  pageInfo: PageInfo!
+}
+
+input InvoiceLineInput {
+  description: String!
+  quantity: BigDecimal!
+  unitPriceMinor: Long!
+  expenseAccountId: ID!
+}
+
+input CreateInvoiceDraftInput {
+  vendorId: ID!
+  invoiceNumber: String!
+  invoiceDate: Date!
+  dueDate: Date!
+  invoiceCurrency: Currency!
+  settlementCurrency: Currency!
+  notes: String
+  lines: [InvoiceLineInput!]!
+}
+
+input UpdateInvoiceDraftInput {
+  invoiceId: ID!
+  vendorId: ID!
+  invoiceNumber: String!
+  invoiceDate: Date!
+  dueDate: Date!
+  invoiceCurrency: Currency!
+  settlementCurrency: Currency!
+  notes: String
+  lines: [InvoiceLineInput!]!
+}
+
+type InvoicePayload {
+  invoice: Invoice!
+  correlationId: ID!
+}
+
+extend type Query {
+  invoices(first: Int = 25, after: String, status: InvoiceStatus): InvoiceConnection!
+  invoice(id: ID!): Invoice
+}
+
+extend type Mutation {
+  createInvoiceDraft(input: CreateInvoiceDraftInput!): InvoicePayload!
+  updateInvoiceDraft(input: UpdateInvoiceDraftInput!): InvoicePayload!
+  sendInvoice(id: ID!): InvoicePayload!
+}

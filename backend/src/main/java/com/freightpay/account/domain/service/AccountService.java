@@ -1,6 +1,8 @@
 package com.freightpay.account.domain.service;
 
 import com.freightpay.account.domain.entity.Account;
+import com.freightpay.account.domain.entity.AccountPurpose;
+import com.freightpay.account.domain.entity.AccountType;
 import com.freightpay.account.domain.exception.AccountNotFoundException;
 import com.freightpay.account.domain.exception.AccountNotPostableException;
 import com.freightpay.account.domain.repository.AccountRepository;
@@ -28,5 +30,24 @@ public class AccountService {
       throw new AccountNotPostableException("Account currency does not match the posting currency");
     }
     return account;
+  }
+
+  @Transactional(readOnly = true)
+  public Account requireExpense(Long accountId, Currency expectedCurrency) {
+    Account account = requirePostable(accountId, expectedCurrency);
+    if (account.getAccountType() != AccountType.EXPENSE) {
+      throw new AccountNotPostableException("Invoice lines require an Expense account");
+    }
+    return account;
+  }
+
+  @Transactional(readOnly = true)
+  public Account requireAccountsPayable(Currency currency) {
+    return accountRepository
+        .findByPurposeAndCurrencyAndActiveTrue(AccountPurpose.ACCOUNTS_PAYABLE, currency)
+        .orElseThrow(
+            () ->
+                new AccountNotPostableException(
+                    "No active Accounts Payable account exists for " + currency));
   }
 }
