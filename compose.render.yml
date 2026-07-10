@@ -1,0 +1,41 @@
+name: freightpay-render-smoke
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: freightpay
+      POSTGRES_USER: freightpay
+      POSTGRES_PASSWORD: freightpay
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U freightpay -d freightpay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.render
+    environment:
+      SPRING_PROFILES_ACTIVE: render
+      PORT: "10000"
+      DATABASE_URL: postgresql://freightpay:freightpay@postgres:5432/freightpay
+      RENDER_EXTERNAL_URL: http://localhost:10000
+      FREIGHTPAY_JWT_PRIVATE_KEY: ${FREIGHTPAY_JWT_PRIVATE_KEY:?required}
+      FREIGHTPAY_JWT_PUBLIC_KEY: ${FREIGHTPAY_JWT_PUBLIC_KEY:?required}
+      FREIGHTPAY_WEBHOOK_MASTER_KEY: ${FREIGHTPAY_WEBHOOK_MASTER_KEY:?required}
+      FREIGHTPAY_BOOTSTRAP_ENABLED: "true"
+      FREIGHTPAY_BOOTSTRAP_PASSWORD: ${FREIGHTPAY_BOOTSTRAP_PASSWORD:?required}
+    ports:
+      - "10000:10000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD-SHELL", "wget -q --spider http://localhost:10000/actuator/health/readiness"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+      start_period: 20s
