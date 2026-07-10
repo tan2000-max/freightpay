@@ -36,6 +36,22 @@ public class SecurityConfiguration {
                 requests
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/",
+                        "/index.html",
+                        "/favicon.svg",
+                        "/assets/**",
+                        "/invoices",
+                        "/invoices/*",
+                        "/payments",
+                        "/refunds",
+                        "/ledger",
+                        "/vendors",
+                        "/accounts",
+                        "/exchange-rates",
+                        "/audit")
+                    .permitAll()
                     .requestMatchers("/auth/**", "/webhooks/payments", "/actuator/health/**")
                     .permitAll()
                     .anyRequest()
@@ -46,7 +62,14 @@ public class SecurityConfiguration {
         .headers(
             headers ->
                 headers
-                    .contentSecurityPolicy(policy -> policy.policyDirectives("default-src 'none'"))
+                    .contentSecurityPolicy(
+                        policy ->
+                            policy.policyDirectives(
+                                "default-src 'self'; object-src 'none'; base-uri 'none'; "
+                                    + "frame-ancestors 'none'; script-src 'self'; "
+                                    + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                                    + "font-src 'self' https://fonts.gstatic.com; "
+                                    + "img-src 'self' data:; connect-src 'self'; form-action 'self'"))
                     .frameOptions(frame -> frame.deny())
                     .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER)));
     return http.build();

@@ -1,7 +1,15 @@
 import { ApolloClient, ApolloLink, HttpLink, InMemoryCache } from "@apollo/client";
 import { demoLink } from "./demoLink";
 
-const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+export function resolveApiUrl(configuredApiUrl: string | undefined) {
+  return configuredApiUrl ?? "http://localhost:8080";
+}
+
+export function graphqlUri(configuredApiUrl: string) {
+  return `${configuredApiUrl}/graphql`;
+}
+
+const apiUrl = resolveApiUrl(import.meta.env.VITE_API_URL);
 
 export function createGraphqlClient(
   mode: "demo" | "live",
@@ -10,7 +18,7 @@ export function createGraphqlClient(
   const transport =
     mode === "demo"
       ? demoLink
-      : new HttpLink({ uri: `${apiUrl}/graphql`, credentials: "include" });
+      : new HttpLink({ uri: graphqlUri(apiUrl), credentials: "include" });
   const authorization = new ApolloLink((operation, forward) => {
     const token = accessToken();
     operation.setContext(({ headers = {} }: { headers?: Record<string, string> }) => ({
