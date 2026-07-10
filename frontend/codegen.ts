@@ -10,6 +10,14 @@ const config: CodegenConfig = {
       presetConfig: {
         fragmentMasking: false,
       },
+      config: {
+        scalars: {
+          BigDecimal: "string",
+          Date: "string",
+          DateTime: "string",
+          Long: "number",
+        },
+      },
     },
   },
 };

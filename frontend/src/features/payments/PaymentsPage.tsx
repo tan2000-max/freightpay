@@ -1,0 +1,14 @@
+import { useQuery } from "@apollo/client/react";
+import { Link } from "react-router-dom";
+import { PaymentsDocument } from "../../graphql/generated/graphql";
+import { formatDateTime, formatMoney, shortId } from "../../lib/format";
+import { Icon } from "../../components/Icon";
+import { ErrorState, LoadingState, PageHeader, Panel, StatusBadge, TableFrame } from "../../components/ui";
+
+export function PaymentsPage() {
+  const { data, loading, error } = useQuery(PaymentsDocument, { variables: { first: 25 } });
+  const rows = data?.payments.edges.map((edge) => edge.node) ?? [];
+  const applied = rows.filter((payment) => payment.outcome === "APPLIED");
+  const appliedTotal = applied.reduce((total, payment) => total + Number(payment.baseAmountMinor ?? 0), 0);
+  return <><PageHeader eyebrow="Settlement events" title="Payments" description="Inspect applied and rejected money events, including safe idempotent replays." actions={<Link className="button button--primary" to="/invoices"><Icon name="plus"/>Apply from invoice</Link>}/><section className="mini-metrics"><div><span>Applied volume</span><strong>{formatMoney(appliedTotal, "USD")}</strong><small>Base currency</small></div><div><span>Applied events</span><strong>{applied.length}</strong><small>Ledger-posted</small></div><div><span>Rejected events</span><strong>{rows.length - applied.length}</strong><small>No partial side effects</small></div></section><Panel className="data-panel"><div className="toolbar"><label className="table-search"><Icon name="search"/><span className="sr-only">Search payments</span><input type="search" placeholder="Search provider reference"/></label><button className="button button--quiet" type="button"><Icon name="filter"/>Filter</button></div>{loading && !data ? <LoadingState label="Loading payment events"/> : error ? <ErrorState message={error.message}/> : <TableFrame label="Payments"><table><thead><tr><th>Payment</th><th>Invoice</th><th>Provider</th><th>Occurred</th><th>Status</th><th className="numeric">Source amount</th><th className="numeric">Invoice remaining</th></tr></thead><tbody>{rows.map((payment) => <tr key={payment.id}><td><strong>{payment.providerPaymentId}</strong><small className="cell-subtitle">{shortId(payment.id)}</small></td><td><Link className="record-link" to={`/invoices/${payment.invoiceId}`}>{shortId(payment.invoiceId)}</Link></td><td>{payment.provider}</td><td>{formatDateTime(payment.occurredAt)}</td><td><StatusBadge status={payment.rejectionCode ?? payment.outcome}/></td><td className="numeric money">{formatMoney(payment.sourceAmountMinor, payment.sourceCurrency)}</td><td className="numeric money">{formatMoney(payment.invoiceOutstandingMinor, payment.invoiceCurrency)}</td></tr>)}</tbody></table></TableFrame>}<div className="pagination"><span>{rows.length} events</span><button type="button" disabled={!data?.payments.pageInfo.hasNextPage}>Load more <Icon name="arrow"/></button></div></Panel></>;
+}

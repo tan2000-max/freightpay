@@ -1,0 +1,161 @@
+query Dashboard {
+  dashboard {
+    openInvoiceCount
+    overdueInvoiceCount
+    dueSoonInvoiceCount
+    outstandingBaseMinor
+    baseCurrency
+    appliedPaymentCount
+    appliedRefundCount
+    exposures { currency outstandingMinor }
+    priorityInvoices {
+      invoiceId invoiceNumber vendorName status dueDate outstandingMinor currency
+    }
+  }
+}
+
+query Invoices($first: Int!, $after: String, $status: InvoiceStatus) {
+  invoices(first: $first, after: $after, status: $status) {
+    edges {
+      cursor
+      node {
+        id vendorId invoiceNumber invoiceDate dueDate invoiceCurrency settlementCurrency
+        status notes invoiceTotalMinor settlementTotalMinor baseTotalMinor rateValue
+        vendorNameSnapshot createdAt updatedAt
+      }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Invoice($id: ID!) {
+  invoice(id: $id) {
+    id vendorId invoiceNumber invoiceDate dueDate invoiceCurrency settlementCurrency
+    status notes invoiceTotalMinor settlementTotalMinor baseTotalMinor rateVersionId
+    rateValue rateEffectiveDate vendorNameSnapshot vendorReferenceSnapshot
+    vendorEmailSnapshot apAccountId journalId sentAt createdAt updatedAt
+    lines { id sequence description quantity unitPriceMinor lineTotalMinor baseAmountMinor expenseAccountId }
+  }
+  payments(first: 100, invoiceId: $id) {
+    edges { node {
+      id provider providerPaymentId outcome rejectionCode sourceAmountMinor sourceCurrency
+      appliedInvoiceAmountMinor baseAmountMinor journalId invoiceOutstandingMinor occurredAt createdAt
+    } }
+  }
+  refunds(first: 100, invoiceId: $id) {
+    edges { node { id outcome invoiceAmountMinor createdAt } }
+  }
+}
+
+query Payments($first: Int!, $after: String) {
+  payments(first: $first, after: $after) {
+    edges { cursor node {
+      id provider providerPaymentId outcome rejectionCode invoiceId sourceAmountMinor
+      sourceCurrency appliedInvoiceAmountMinor invoiceCurrency baseAmountMinor
+      invoiceOutstandingMinor occurredAt createdAt
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Refunds($first: Int!, $after: String) {
+  refunds(first: $first, after: $after) {
+    edges { cursor node {
+      id paymentId invoiceId provider providerRefundId outcome rejectionCode paymentAmountMinor
+      paymentCurrency invoiceAmountMinor invoiceCurrency baseAmountMinor reason
+      invoiceOutstandingMinor refundablePaymentMinor createdAt
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Journals($first: Int!, $after: String) {
+  journals(first: $first, after: $after) {
+    edges { cursor node {
+      id journalType businessReference effectiveDate description baseCurrency correlationId postedAt
+      entries { id accountId sequence side nativeAmountMinor nativeCurrency baseAmountMinor baseCurrency rateValue }
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Accounts($first: Int!, $after: String, $active: Boolean) {
+  accounts(first: $first, after: $after, active: $active) {
+    edges { cursor node { id code name accountType purpose currency active firstEntryAt createdAt } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Vendors($first: Int!, $after: String, $active: Boolean) {
+  vendors(first: $first, after: $after, active: $active) {
+    edges { cursor node {
+      id name externalReference remittanceEmail defaultCurrency defaultPaymentTermsDays active createdAt
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query AuditEvents($first: Int!, $after: String) {
+  auditEvents(first: $first, after: $after) {
+    edges { cursor node {
+      id actorUserId action targetType targetId correlationId metadataJson occurredAt
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query ExchangeRates($first: Int!, $after: String) {
+  exchangeRates(first: $first, after: $after) {
+    edges { cursor node {
+      id baseCurrency quoteCurrency rate effectiveDate createdAt createdBy correlationId
+    } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+mutation CreateInvoiceDraft($input: CreateInvoiceDraftInput!) {
+  createInvoiceDraft(input: $input) { invoice { id invoiceNumber status } correlationId }
+}
+
+mutation SendInvoice($id: ID!) {
+  sendInvoice(id: $id) {
+    invoice { id status settlementTotalMinor baseTotalMinor rateValue rateEffectiveDate sentAt }
+    correlationId
+  }
+}
+
+mutation ApplyPayment($input: ApplyPaymentInput!) {
+  applyPayment(input: $input) {
+    payment { id outcome rejectionCode invoiceOutstandingMinor }
+    outstandingInvoiceMinor replayed correlationId
+  }
+}
+
+mutation CreateRefund($input: CreateRefundInput!) {
+  createRefund(input: $input) {
+    refund { id outcome rejectionCode invoiceOutstandingMinor refundablePaymentMinor }
+    invoiceOutstandingMinor replayed correlationId
+  }
+}
+
+mutation CreateVendor($input: CreateVendorInput!) {
+  createVendor(input: $input) { vendor { id name active } correlationId }
+}
+
+mutation CreateAccount($input: CreateAccountInput!) {
+  createAccount(input: $input) { account { id code name active } correlationId }
+}
+
+mutation PostManualJournal($input: PostManualJournalInput!) {
+  postManualJournal(input: $input) {
+    journal { id businessReference journalType postedAt }
+    correlationId replayed
+  }
+}
+
+mutation CreateExchangeRate($input: CreateExchangeRateInput!) {
+  createExchangeRate(input: $input) {
+    exchangeRate { id rate effectiveDate }
+    correlationId
+  }
+}
