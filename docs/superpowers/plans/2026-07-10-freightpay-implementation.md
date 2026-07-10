@@ -311,14 +311,13 @@ git commit -m "feat: add membership scoped authentication"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V2__fx_accounts_vendors.sql`
-- Create: `backend/src/main/java/com/freightpay/shared/money/Currency.java`, `Money.java`, `MoneyMath.java`
-- Create: `backend/src/main/java/com/freightpay/fx/ExchangeRate.java`, `ExchangeRateSnapshot.java`
-- Create: `backend/src/main/java/com/freightpay/fx/ExchangeRateRepository.java`
-- Create: `backend/src/main/java/com/freightpay/fx/FxService.java`
-- Create: `backend/src/main/java/com/freightpay/fx/CumulativeAllocation.java`
-- Create: `backend/src/test/java/com/freightpay/fx/FxServiceTest.java`
-- Create: `backend/src/test/java/com/freightpay/fx/CumulativeAllocationProperties.java`
-- Create: `backend/src/test/java/com/freightpay/fx/ExchangeRateRepositoryIntegrationTest.java`
+- Create: `backend/src/main/java/com/freightpay/common/money/Currency.java`, `Money.java`, `MoneyMath.java`
+- Create: `backend/src/main/java/com/freightpay/fx/domain/entity/ExchangeRate.java`
+- Create: `backend/src/main/java/com/freightpay/fx/domain/repository/ExchangeRateRepository.java`
+- Create: `backend/src/main/java/com/freightpay/fx/domain/service/ExchangeRateSnapshot.java`, `FxService.java`, `CumulativeAllocation.java`
+- Create: `backend/src/test/java/com/freightpay/fx/domain/service/FxServiceTest.java`
+- Create: `backend/src/test/java/com/freightpay/fx/domain/service/CumulativeAllocationProperties.java`
+- Create: `backend/src/test/java/com/freightpay/fx/domain/repository/ExchangeRateRepositoryIntegrationTest.java`
 
 **Interfaces:**
 - Produces: `Money(long amountMinor, Currency currency)`.

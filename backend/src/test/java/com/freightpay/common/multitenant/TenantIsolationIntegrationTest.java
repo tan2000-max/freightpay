@@ -30,11 +30,6 @@ class TenantIsolationIntegrationTest extends PostgresIntegrationTest {
 
   @BeforeEach
   void seedTenants() {
-    jdbcClient.sql("delete from audit_schema.audit_event").update();
-    jdbcClient.sql("delete from identity_schema.refresh_session").update();
-    jdbcClient.sql("delete from identity_schema.tenant_membership").update();
-    jdbcClient.sql("delete from identity_schema.app_user").update();
-    jdbcClient.sql("delete from identity_schema.tenant").update();
     insertTenant(TENANT_A, "tenant-a", "America/Chicago", "USD");
     insertTenant(TENANT_B, "tenant-b", "America/Toronto", "CAD");
   }

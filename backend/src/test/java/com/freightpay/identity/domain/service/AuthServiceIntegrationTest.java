@@ -38,12 +38,6 @@ class AuthServiceIntegrationTest extends PostgresIntegrationTest {
 
   @BeforeEach
   void seedIdentity() {
-    jdbcClient.sql("delete from audit_schema.audit_event").update();
-    jdbcClient.sql("delete from identity_schema.refresh_session").update();
-    jdbcClient.sql("delete from identity_schema.tenant_membership").update();
-    jdbcClient.sql("delete from identity_schema.app_user").update();
-    jdbcClient.sql("delete from identity_schema.tenant").update();
-
     insertTenant(TENANT_A, "northstar", "Northstar Logistics", true);
     insertTenant(TENANT_B, "mapleline", "MapleLine Freight", true);
     insertUser(USER_ID, "admin@northstar.test", "FreightPay!2026", true);
