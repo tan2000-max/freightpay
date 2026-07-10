@@ -5,5 +5,9 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:freightpay}
 
 freightpay:
-  demo:
-    seed-enabled: ${FREIGHTPAY_DEMO_SEED_ENABLED:true}
+  bootstrap:
+    enabled: ${FREIGHTPAY_BOOTSTRAP_ENABLED:true}
+    password: ${FREIGHTPAY_BOOTSTRAP_PASSWORD:FreightPay!2026}
+  security:
+    webhook:
+      master-key: ${FREIGHTPAY_WEBHOOK_MASTER_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

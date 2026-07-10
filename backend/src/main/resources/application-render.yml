@@ -1,0 +1,10 @@
+server:
+  port: ${PORT:10000}
+  forward-headers-strategy: framework
+
+freightpay:
+  security:
+    allowed-origin: ${FREIGHTPAY_ALLOWED_ORIGIN:${RENDER_EXTERNAL_URL}}
+  bootstrap:
+    enabled: ${FREIGHTPAY_BOOTSTRAP_ENABLED:false}
+    password: ${FREIGHTPAY_BOOTSTRAP_PASSWORD:}

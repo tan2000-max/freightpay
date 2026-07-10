@@ -5,3 +5,8 @@ spring:
     schema:
       introspection:
         enabled: true
+
+freightpay:
+  security:
+    webhook:
+      master-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

@@ -17,12 +17,19 @@ public class WebhookSecretCipher {
   private static final int NONCE_BYTES = 12;
   private static final int AUTHENTICATION_TAG_BITS = 128;
 
-  private final String encodedMasterKey;
+  private final byte[] masterKey;
   private final SecureRandom secureRandom = new SecureRandom();
 
   public WebhookSecretCipher(
       @Value("${freightpay.security.webhook.master-key:}") String encodedMasterKey) {
-    this.encodedMasterKey = encodedMasterKey;
+    try {
+      masterKey = Base64.getDecoder().decode(encodedMasterKey);
+    } catch (IllegalArgumentException exception) {
+      throw new IllegalStateException("Webhook master key must be Base64 encoded", exception);
+    }
+    if (masterKey.length != 32) {
+      throw new IllegalStateException("Webhook master key must contain 32 bytes");
+    }
   }
 
   public String encrypt(String secret, Long tenantId, String publicKey) {
@@ -32,7 +39,7 @@ public class WebhookSecretCipher {
       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
       cipher.init(
           Cipher.ENCRYPT_MODE,
-          new SecretKeySpec(masterKey(), "AES"),
+          new SecretKeySpec(masterKey, "AES"),
           new GCMParameterSpec(AUTHENTICATION_TAG_BITS, nonce));
       cipher.updateAAD(aad(tenantId, publicKey));
       byte[] encrypted = cipher.doFinal(secret.getBytes(StandardCharsets.UTF_8));
@@ -61,24 +68,12 @@ public class WebhookSecretCipher {
       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
       cipher.init(
           Cipher.DECRYPT_MODE,
-          new SecretKeySpec(masterKey(), "AES"),
+          new SecretKeySpec(masterKey, "AES"),
           new GCMParameterSpec(AUTHENTICATION_TAG_BITS, nonce));
       cipher.updateAAD(aad(tenantId, publicKey));
       return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
     } catch (GeneralSecurityException | IllegalArgumentException exception) {
       throw new IllegalStateException("Webhook secret decryption failed", exception);
-    }
-  }
-
-  private byte[] masterKey() {
-    try {
-      byte[] key = Base64.getDecoder().decode(encodedMasterKey);
-      if (key.length != 32) {
-        throw new IllegalStateException("Webhook master key must contain 32 bytes");
-      }
-      return key;
-    } catch (IllegalArgumentException exception) {
-      throw new IllegalStateException("Webhook master key must be Base64 encoded", exception);
     }
   }
 
