@@ -1,12 +1,31 @@
 # FreightPay
 
-[Hosted interactive UI](https://tan2000-max.github.io/freightpay/) · [Product PRD](docs/prd/freightpay-product-prd.md) · [Architecture decisions](docs/adr/README.md)
+[Static GitHub Pages demo](https://tan2000-max.github.io/freightpay/) · [Product PRD](docs/prd/freightpay-product-prd.md) · [Architecture decisions](docs/adr/README.md)
 
 FreightPay is a multi-tenant transportation-fintech console for accounts payable. It captures carrier invoices, locks USD/CAD settlement terms, applies concurrent and idempotent payments, posts balanced refunds, and derives every account balance from an append-only double-entry ledger.
 
 The repository is a transactional modular monolith: Spring Boot 4.1/Java 21/PostgreSQL on the backend, GraphQL as the product API, and React 19/TypeScript/Apollo on the frontend.
 
-> The hosted link runs an interactive representative-data mode because GitHub Pages is static. `docker compose up --build` runs the real login, API, database, and seeded ledger end to end.
+## Deployment modes
+
+- **Live Render application:** provisioning is in progress. The generated HTTPS URL will be published here only after the real service, database, and reviewer acceptance checks pass.
+- **Static GitHub Pages demo:** [open the representative-data UI](https://tan2000-max.github.io/freightpay/). This is a frontend-only preview and does not persist changes.
+- **Local Docker Compose:** runs the real React UI, Spring Boot API, PostgreSQL database, authentication, and seeded financial history end to end.
+
+The live service and database are both in Render's Oregon region. A sleeping free web service can take roughly one minute to wake. The free PostgreSQL database is limited to 1 GB, expires after 30 days, and has no backups. Treat the live environment as temporary reviewer data, not a system of record. See Render's [free-tier documentation](https://render.com/docs/free).
+
+## Reviewer accounts
+
+Self-registration is intentionally disabled. The live and local environments seed six separate identities; every user has exactly one tenant membership.
+
+| Organization | Role | Email | Password |
+|---|---|---|---|
+| Northstar Logistics | AP Admin | `admin@northstar.test` | `FreightPay!2026` |
+| Northstar Logistics | AP Operator | `operator@northstar.test` | `FreightPay!2026` |
+| Northstar Logistics | Auditor | `auditor@northstar.test` | `FreightPay!2026` |
+| Maple Freight Systems | AP Admin | `admin@maplefreight.test` | `FreightPay!2026` |
+| Maple Freight Systems | AP Operator | `operator@maplefreight.test` | `FreightPay!2026` |
+| Maple Freight Systems | Auditor | `auditor@maplefreight.test` | `FreightPay!2026` |
 
 ## Run the complete stack
 
@@ -16,14 +35,9 @@ Requirements: Docker Desktop with Compose v2.
 docker compose up --build
 ```
 
-Open [http://localhost:5173](http://localhost:5173) and sign in with:
+Open [http://localhost:5173](http://localhost:5173) and sign in with any reviewer account above.
 
-```text
-Email:    admin@northstar.test
-Password: FreightPay!2026
-```
-
-The local profile generates ephemeral RSA keys at boot and seeds Northstar Logistics through the same domain commands used by GraphQL. Production still requires externally managed RSA PEM keys and a 32-byte webhook encryption key.
+The local profile generates ephemeral RSA keys at boot and seeds both organizations through the same domain commands used by GraphQL. Production still requires externally managed RSA PEM keys and a 32-byte webhook encryption key.
 
 Useful endpoints:
 
@@ -54,6 +68,15 @@ Or run both from the repository root:
 
 ```bash
 make verify
+make render-validate
+make render-smoke
+```
+
+Run the focused ledger, invoice, payment, concurrency, refund, and FX suite from the DOCX brief with:
+
+```bash
+cd backend
+./mvnw -Dtest=LedgerPostingServiceIntegrationTest,InvoiceLifecycleIntegrationTest,PaymentServiceIntegrationTest,PaymentConcurrencyIntegrationTest,RefundServiceIntegrationTest,RefundConcurrencyIntegrationTest,FxServiceTest test
 ```
 
 ## System model
@@ -112,11 +135,11 @@ Authentication is intentionally REST because refresh tokens are cookie-backed: `
 
 The backend suite covers ledger balance/immutability, tenant filtering, auth rotation/reuse, GraphQL contracts, invoice state transitions, idempotency, database locks, concurrent payments/refunds, and jqwik partition properties (1,000 generated cumulative allocations). Testcontainers runs the real PostgreSQL migrations and locking behavior.
 
-The frontend pipeline generates operation types from the backend schema, then runs TypeScript, ESLint, Vitest, and the production Vite build. CI also builds both container images.
+The frontend pipeline generates operation types from the backend schema, then runs TypeScript, ESLint, Vitest, and the production Vite build. CI builds the local images, validates the Oregon Render Blueprint, scans tracked files for deployment secrets, and exercises the combined production image against PostgreSQL.
 
 ## Deliberate shortcuts
 
-- The hosted UI uses a deterministic Apollo demo link; no public backend or production credentials are embedded in GitHub Pages.
+- GitHub Pages uses a deterministic Apollo demo link; no public backend or production credentials are embedded in the static preview.
 - The dashboard bounds operational projections to 1,000 recent rows. A production system would maintain asynchronous, reconcilable read models for very large tenants.
 - The in-process rate limiters are suitable for a modular-monolith exercise. Multi-instance deployment would move counters to Redis or the edge.
 - The local seed is a reviewer convenience and is profile-gated; it is not a production migration.
@@ -129,7 +152,6 @@ The frontend pipeline generates operation types from the backend schema, then ru
 - Add ledger periods, close controls, reconciliation imports, and materialized financial reporting.
 - Add OpenTelemetry traces/metrics, Redis-backed rate limiting, secret-manager/KMS integration, and restore drills.
 - Add Playwright browser tests against the Compose stack and tenant-escape mutation testing.
-- Deploy the Spring Boot service and PostgreSQL privately so the hosted UI can run authenticated live-mode flows.
 
 ## Documentation
 

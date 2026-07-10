@@ -1,12 +1,12 @@
 # FreightPay Render Live Deployment Design
 
 **Date:** 2026-07-10  
-**Status:** Approved for planning  
+**Status:** Implemented; live provisioning and acceptance pending
 **Scope:** A temporary, genuinely live reviewer environment on Render's free tier
 
 ## Context
 
-FreightPay currently has a static GitHub Pages demonstration and a complete local Docker Compose environment. The Pages build intentionally uses deterministic representative data; it does not call a public backend. The live deployment must instead run the real React application, Spring Boot GraphQL API, authentication flow, Flyway migrations, and PostgreSQL database from one generated Render HTTPS URL.
+FreightPay has a static GitHub Pages demonstration and a complete local Docker Compose environment. The Pages build intentionally uses deterministic representative data; it does not call a public backend. The live deployment runs the real React application, Spring Boot GraphQL API, authentication flow, Flyway migrations, and PostgreSQL database from one generated Render HTTPS URL.
 
 The deployment is for skill-test review rather than production traffic. It must preserve the application's existing security and financial invariants while acknowledging Render free-tier cold starts, database expiration, and lack of backups.
 
