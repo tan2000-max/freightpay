@@ -43,7 +43,7 @@ query Invoice($id: ID!) {
     } }
   }
   refunds(first: 100, invoiceId: $id) {
-    edges { node { id outcome invoiceAmountMinor createdAt } }
+    edges { node { id outcome paymentAmountMinor invoiceAmountMinor createdAt } }
   }
 }
 
@@ -133,7 +133,7 @@ mutation ApplyPayment($input: ApplyPaymentInput!) {
 
 mutation CreateRefund($input: CreateRefundInput!) {
   createRefund(input: $input) {
-    refund { id outcome rejectionCode invoiceOutstandingMinor refundablePaymentMinor }
+    refund { id outcome rejectionCode invoiceCurrency invoiceOutstandingMinor refundablePaymentMinor }
     invoiceOutstandingMinor replayed correlationId
   }
 }

@@ -32,4 +32,21 @@ describe("FreightPay console", () => {
     expect(screen.getByRole("button", { name: "New invoice" })).toBeVisible();
     expect(screen.getByText("INV-2026-1048")).toBeVisible();
   });
+
+  it("uses settlement-currency outstanding as the payment maximum", async () => {
+    const user = userEvent.setup();
+    render(<App mode="demo" />);
+
+    await user.click(await screen.findByRole("link", { name: "Invoices" }));
+    await user.click(await screen.findByRole("link", { name: "FW-78421" }));
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Apply payment" }))[0],
+    );
+
+    expect(await screen.findByText("$65,312.75 outstanding")).toBeVisible();
+    expect(screen.getByLabelText("Amount (USD)")).toHaveAttribute(
+      "max",
+      "65312.75",
+    );
+  });
 });

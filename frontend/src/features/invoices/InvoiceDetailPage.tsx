@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { AccountsDocument, ApplyPaymentDocument, InvoiceDocument, SendInvoiceDocument, type Currency } from "../../graphql/generated/graphql";
 import { formatDate, formatDateTime, formatMoney, shortId } from "../../lib/format";
 import { formString } from "../../lib/form";
+import { calculateOutstandingCoverage } from "../../lib/settlement";
 import { Icon } from "../../components/Icon";
 import { ErrorState, LoadingState, Modal, Panel, StatusBadge, TableFrame } from "../../components/ui";
 
@@ -17,9 +18,12 @@ export function InvoiceDetailPage() {
   const invoice = data.invoice;
   const payments = data.payments.edges.map((edge) => edge.node);
   const refunds = data.refunds.edges.map((edge) => edge.node);
-  const paidCoverage = payments.filter((payment) => payment.outcome === "APPLIED").reduce((total, payment) => total + Number(payment.appliedInvoiceAmountMinor ?? 0), 0);
-  const refundedCoverage = refunds.filter((refund) => refund.outcome === "APPLIED").reduce((total, refund) => total + Number(refund.invoiceAmountMinor ?? 0), 0);
-  const outstanding = Number(invoice.invoiceTotalMinor) - paidCoverage + refundedCoverage;
+  const { invoiceOutstandingMinor, settlementOutstandingMinor } = calculateOutstandingCoverage({
+    invoiceTotalMinor: Number(invoice.invoiceTotalMinor),
+    settlementTotalMinor: Number(invoice.settlementTotalMinor ?? invoice.invoiceTotalMinor),
+    payments,
+    refunds,
+  });
 
   return <>
     <div className="breadcrumbs"><Link to="/invoices">Invoices</Link><span>/</span><span>{invoice.invoiceNumber}</span></div>
@@ -27,7 +31,7 @@ export function InvoiceDetailPage() {
 
     <section className="invoice-summary">
       <Panel><span>Invoice total</span><strong>{formatMoney(invoice.invoiceTotalMinor, invoice.invoiceCurrency)}</strong><small>{invoice.invoiceCurrency} document currency</small></Panel>
-      <Panel><span>Outstanding</span><strong>{formatMoney(outstanding, invoice.invoiceCurrency)}</strong><small>{payments.filter((payment) => payment.outcome === "APPLIED").length} payment(s) · {refunds.filter((refund) => refund.outcome === "APPLIED").length} refund(s)</small></Panel>
+      <Panel><span>Outstanding</span><strong>{formatMoney(invoiceOutstandingMinor, invoice.invoiceCurrency)}</strong><small>{payments.filter((payment) => payment.outcome === "APPLIED").length} payment(s) · {refunds.filter((refund) => refund.outcome === "APPLIED").length} refund(s)</small></Panel>
       <Panel><span>Due date</span><strong>{formatDate(invoice.dueDate)}</strong><small>{invoice.status === "OVERDUE" ? "Past due — owner action required" : "Vendor payment terms"}</small></Panel>
       <Panel><span>Settlement</span><strong>{invoice.settlementCurrency}</strong><small>{invoice.rateValue ? `Rate locked at ${invoice.rateValue}` : "Locks when sent"}</small></Panel>
     </section>
@@ -42,7 +46,7 @@ export function InvoiceDetailPage() {
         <Panel className="control-proof"><p className="eyebrow">Control proof</p><h2>Immutable settlement facts</h2><div className="proof-list"><div data-complete={Boolean(invoice.sentAt)}><Icon name="check"/><span><strong>Vendor snapshot</strong><small>Frozen at send time</small></span></div><div data-complete={Boolean(invoice.rateValue)}><Icon name={invoice.rateValue ? "check" : "clock"}/><span><strong>FX version</strong><small>{invoice.rateValue ? `${invoice.rateValue} on ${formatDate(invoice.rateEffectiveDate ?? invoice.invoiceDate)}` : "Pending send"}</small></span></div><div data-complete={Boolean(invoice.journalId)}><Icon name={invoice.journalId ? "check" : "clock"}/><span><strong>Double-entry journal</strong><small>{invoice.journalId ? shortId(invoice.journalId) : "Not posted"}</small></span></div></div></Panel>
       </aside>
     </section>
-    <ApplyPaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} invoiceId={invoice.id} invoiceCurrency={invoice.settlementCurrency} outstanding={Number(outstanding)} />
+    <ApplyPaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} invoiceId={invoice.id} invoiceCurrency={invoice.settlementCurrency} outstanding={settlementOutstandingMinor} />
   </>;
 }
 
