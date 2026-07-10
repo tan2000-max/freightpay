@@ -119,7 +119,7 @@ public class AuthController {
         .httpOnly(false)
         .secure(true)
         .sameSite("Strict")
-        .path("/auth")
+        .path("/")
         .maxAge(maxAge)
         .build();
   }

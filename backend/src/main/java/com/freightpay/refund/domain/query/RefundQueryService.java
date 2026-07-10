@@ -28,7 +28,8 @@ public class RefundQueryService {
   }
 
   @Transactional(readOnly = true)
-  public CursorConnection<Refund> list(Integer first, String after, Long paymentId) {
+  public CursorConnection<Refund> list(
+      Integer first, String after, Long paymentId, Long invoiceId) {
     int requestedSize = first == null ? DEFAULT_PAGE_SIZE : first;
     if (requestedSize < 1 || requestedSize > MAX_PAGE_SIZE) {
       throw new IllegalArgumentException("Page size must be between 1 and 100");
@@ -36,17 +37,26 @@ public class RefundQueryService {
     Long afterId = after == null ? null : CursorCodec.decode(after);
     PageRequest pageRequest = PageRequest.of(0, requestedSize + 1);
     List<Refund> refunds;
-    if (paymentId == null) {
+    if (paymentId != null && invoiceId != null) {
+      throw new IllegalArgumentException("Filter refunds by payment or invoice, not both");
+    }
+    if (paymentId == null && invoiceId == null) {
       refunds =
           afterId == null
               ? refundRepository.findByOrderByIdDesc(pageRequest)
               : refundRepository.findByIdLessThanOrderByIdDesc(afterId, pageRequest);
-    } else {
+    } else if (paymentId != null) {
       refunds =
           afterId == null
               ? refundRepository.findByPaymentIdOrderByIdDesc(paymentId, pageRequest)
               : refundRepository.findByPaymentIdAndIdLessThanOrderByIdDesc(
                   paymentId, afterId, pageRequest);
+    } else {
+      refunds =
+          afterId == null
+              ? refundRepository.findByInvoiceIdOrderByIdDesc(invoiceId, pageRequest)
+              : refundRepository.findByInvoiceIdAndIdLessThanOrderByIdDesc(
+                  invoiceId, afterId, pageRequest);
     }
     return CursorConnection.from(refunds, requestedSize, Refund::getId);
   }

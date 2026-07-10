@@ -22,8 +22,11 @@ public class RefundGraphqlController {
 
   @QueryMapping
   public CursorConnection<Refund> refunds(
-      @Argument Integer first, @Argument String after, @Argument Long paymentId) {
-    return refundQueryService.list(first, after, paymentId);
+      @Argument Integer first,
+      @Argument String after,
+      @Argument Long paymentId,
+      @Argument Long invoiceId) {
+    return refundQueryService.list(first, after, paymentId, invoiceId);
   }
 
   @QueryMapping

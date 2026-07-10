@@ -66,6 +66,20 @@ class RefundGraphqlIntegrationTest extends RefundIntegrationTestSupport {
         .path("refunds.edges")
         .entityList(Object.class)
         .hasSize(1);
+
+    execute(
+            """
+            query($invoiceId: ID!) {
+              refunds(first: 10, invoiceId: $invoiceId) {
+                edges { node { providerRefundId invoiceAmountMinor } }
+              }
+            }
+            """,
+            "invoiceId",
+            originalPayment.getInvoiceId().toString())
+        .path("refunds.edges")
+        .entityList(Object.class)
+        .hasSize(1);
   }
 
   private GraphQlTester.Response execute(String document, String variable, Object value) {

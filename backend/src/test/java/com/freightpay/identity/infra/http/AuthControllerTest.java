@@ -10,11 +10,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.freightpay.identity.domain.dto.LoginResult;
+import com.freightpay.identity.domain.dto.MembershipOption;
 import com.freightpay.identity.domain.dto.SessionTokens;
 import com.freightpay.identity.domain.exception.ForbiddenException;
 import com.freightpay.identity.domain.service.AuthService;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -79,7 +82,7 @@ class AuthControllerTest {
                           assertThat(cookie)
                               .contains(
                                   "freightpay_csrf=csrf-one",
-                                  "Path=/auth",
+                                  "Path=/;",
                                   "Max-Age=2592000",
                                   "Secure",
                                   "SameSite=Strict")
@@ -87,6 +90,35 @@ class AuthControllerTest {
             });
 
     verify(originCsrfProtection).validateOrigin(any());
+  }
+
+  @Test
+  void loginSerializesSnowflakeMembershipIdWithoutJavascriptPrecisionLoss() throws Exception {
+    when(authService.login(any()))
+        .thenReturn(
+            LoginResult.builder()
+                .displayName("Maya Chen")
+                .tenantSelectionToken("selection-jwt")
+                .memberships(
+                    List.of(
+                        MembershipOption.builder()
+                            .membershipId(811_403_129_433_702_401L)
+                            .tenantPublicKey("northstar")
+                            .tenantName("Northstar Logistics")
+                            .role("AP_ADMIN")
+                            .build()))
+                .build());
+
+    mockMvc
+        .perform(
+            post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"email":"admin@northstar.test","password":"FreightPay!2026"}
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.memberships[0].membershipId").value("811403129433702401"));
   }
 
   @Test

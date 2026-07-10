@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/freightpay}
+    username: ${SPRING_DATASOURCE_USERNAME:freightpay}
+    password: ${SPRING_DATASOURCE_PASSWORD:freightpay}
+
+freightpay:
+  demo:
+    seed-enabled: ${FREIGHTPAY_DEMO_SEED_ENABLED:true}

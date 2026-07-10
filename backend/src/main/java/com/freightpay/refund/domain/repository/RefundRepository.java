@@ -18,6 +18,11 @@ public interface RefundRepository extends FreightPayRepository<Refund, Long> {
   List<Refund> findByPaymentIdAndIdLessThanOrderByIdDesc(
       Long paymentId, Long refundId, Pageable pageable);
 
+  List<Refund> findByInvoiceIdOrderByIdDesc(Long invoiceId, Pageable pageable);
+
+  List<Refund> findByInvoiceIdAndIdLessThanOrderByIdDesc(
+      Long invoiceId, Long refundId, Pageable pageable);
+
   Optional<Refund> findByProviderAndProviderRefundId(String provider, String providerRefundId);
 
   List<Refund> findByPaymentIdAndOutcomeOrderByCreatedAtAsc(Long paymentId, RefundOutcome outcome);

@@ -60,7 +60,7 @@ type RefundPayload {
 }
 
 extend type Query {
-  refunds(first: Int = 25, after: String, paymentId: ID): RefundConnection!
+  refunds(first: Int = 25, after: String, paymentId: ID, invoiceId: ID): RefundConnection!
   refund(id: ID!): Refund
 }
 

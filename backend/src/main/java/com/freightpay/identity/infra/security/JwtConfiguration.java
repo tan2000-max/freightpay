@@ -20,7 +20,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 @Configuration(proxyBeanMethods = false)
-@Profile("!test")
+@Profile("!test & !local")
 @RequiredArgsConstructor
 public class JwtConfiguration {
 
