@@ -1,0 +1,58 @@
+enum AccountType {
+  ASSET
+  LIABILITY
+  EXPENSE
+  REVENUE
+  EQUITY
+}
+
+enum AccountPurpose {
+  GENERAL
+  ACCOUNTS_PAYABLE
+}
+
+type Account {
+  id: ID!
+  code: String!
+  name: String!
+  accountType: AccountType!
+  purpose: AccountPurpose!
+  currency: Currency!
+  active: Boolean!
+  firstEntryAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type AccountEdge {
+  cursor: String!
+  node: Account!
+}
+
+type AccountConnection {
+  edges: [AccountEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateAccountInput {
+  code: String!
+  name: String!
+  accountType: AccountType!
+  purpose: AccountPurpose!
+  currency: Currency!
+}
+
+type AccountPayload {
+  account: Account!
+  correlationId: ID!
+}
+
+extend type Query {
+  accounts(first: Int = 25, after: String, active: Boolean): AccountConnection!
+  account(id: ID!): Account
+}
+
+type Mutation {
+  createAccount(input: CreateAccountInput!): AccountPayload!
+  archiveAccount(id: ID!): AccountPayload!
+}

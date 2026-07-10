@@ -311,7 +311,7 @@ git commit -m "feat: add membership scoped authentication"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V2__fx_accounts_vendors.sql`
-- Create: `backend/src/main/java/com/freightpay/common/money/Currency.java`, `Money.java`, `MoneyMath.java`
+- Create: `backend/src/main/java/com/freightpay/common/money/Currency.java`, `MoneyMath.java`
 - Create: `backend/src/main/java/com/freightpay/fx/domain/entity/ExchangeRate.java`
 - Create: `backend/src/main/java/com/freightpay/fx/domain/repository/ExchangeRateRepository.java`
 - Create: `backend/src/main/java/com/freightpay/fx/domain/service/ExchangeRateSnapshot.java`, `FxService.java`, `CumulativeAllocation.java`
@@ -320,7 +320,7 @@ git commit -m "feat: add membership scoped authentication"
 - Create: `backend/src/test/java/com/freightpay/fx/domain/repository/ExchangeRateRepositoryIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `Money(long amountMinor, Currency currency)`.
+- Produces: exact minor-unit arithmetic using `long` plus an explicit `Currency`; no unused money wrapper.
 - Produces: `FxService.snapshotFor(LocalDate)`, `convert(long, Currency, Currency, ExchangeRateSnapshot)`.
 - Produces: `CumulativeAllocation.allocate(long sourceTotal, long invoiceTotal, long baseTotal, long proposedCumulative, long currentInvoiceCoverage, long currentBaseCoverage)`.
 
@@ -381,16 +381,26 @@ git commit -m "feat: add deterministic daily FX arithmetic"
 ### Task 5: Accounts and vendors
 
 **Files:**
-- Create: `backend/src/main/java/com/freightpay/accounts/Account.java`, `AccountType.java`, `AccountRepository.java`, `AccountService.java`, `AccountGraphqlController.java`
-- Create: `backend/src/main/java/com/freightpay/vendors/Vendor.java`, `VendorRepository.java`, `VendorService.java`, `VendorGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/account/domain/entity/Account.java`, `AccountType.java`, `AccountPurpose.java`
+- Create: `backend/src/main/java/com/freightpay/account/domain/repository/AccountRepository.java`
+- Create: `backend/src/main/java/com/freightpay/account/domain/command/CreateAccountCommand.java`, `ArchiveAccountCommand.java`
+- Create: `backend/src/main/java/com/freightpay/account/domain/query/AccountQueryService.java`
+- Create: `backend/src/main/java/com/freightpay/account/domain/service/AccountService.java`
+- Create: `backend/src/main/java/com/freightpay/account/infra/graphql/AccountGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/domain/entity/Vendor.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/domain/repository/VendorRepository.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/domain/command/CreateVendorCommand.java`, `UpdateVendorCommand.java`, `ArchiveVendorCommand.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/domain/query/VendorQueryService.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/domain/service/VendorService.java`, `VendorSnapshot.java`
+- Create: `backend/src/main/java/com/freightpay/vendor/infra/graphql/VendorGraphqlController.java`
 - Create: `backend/src/main/resources/graphql/accounts.graphqls`, `vendors.graphqls`, `common.graphqls`
-- Create: `backend/src/test/java/com/freightpay/accounts/AccountServiceIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/vendors/VendorServiceIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/accounts/AccountGraphqlTest.java`
+- Create: `backend/src/test/java/com/freightpay/account/domain/command/AccountCommandsIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/vendor/domain/command/VendorCommandsIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/account/infra/graphql/AccountGraphqlIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `AccountService.create`, `archive`, `requirePostable`, and derived `balance`.
-- Produces: `VendorService.create`, `update`, `archive`, and `snapshot`.
+- Produces: account mutation commands, `AccountService.requirePostable`, and cursor queries; derived balance arrives with the ledger in Task 6.
+- Produces: vendor mutation commands, cursor queries, and `VendorService.snapshot`.
 
 - [ ] **Step 1: Write tenant, uniqueness, archive, and authorization tests**
 

@@ -1,0 +1,54 @@
+type Vendor {
+  id: ID!
+  name: String!
+  externalReference: String
+  remittanceEmail: String
+  defaultCurrency: Currency!
+  defaultPaymentTermsDays: Int!
+  active: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type VendorEdge {
+  cursor: String!
+  node: Vendor!
+}
+
+type VendorConnection {
+  edges: [VendorEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateVendorInput {
+  name: String!
+  externalReference: String
+  remittanceEmail: String
+  defaultCurrency: Currency!
+  defaultPaymentTermsDays: Int!
+}
+
+input UpdateVendorInput {
+  vendorId: ID!
+  name: String!
+  externalReference: String
+  remittanceEmail: String
+  defaultCurrency: Currency!
+  defaultPaymentTermsDays: Int!
+}
+
+type VendorPayload {
+  vendor: Vendor!
+  correlationId: ID!
+}
+
+extend type Query {
+  vendors(first: Int = 25, after: String, active: Boolean): VendorConnection!
+  vendor(id: ID!): Vendor
+}
+
+extend type Mutation {
+  createVendor(input: CreateVendorInput!): VendorPayload!
+  updateVendor(input: UpdateVendorInput!): VendorPayload!
+  archiveVendor(id: ID!): VendorPayload!
+}

@@ -3,6 +3,16 @@ scalar Date
 scalar DateTime
 scalar Long
 
+enum Currency {
+  USD
+  CAD
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
 type Query {
   health: String!
 }

@@ -23,17 +23,23 @@ create table account_schema.account (
     tenant_id uuid not null references identity_schema.tenant(id),
     code varchar(40) not null,
     name varchar(160) not null,
-    account_type varchar(32) not null check (account_type in ('ASSET', 'ACCOUNTS_PAYABLE', 'EXPENSE')),
+    account_type varchar(32) not null check (account_type in ('ASSET', 'LIABILITY', 'EXPENSE', 'REVENUE', 'EQUITY')),
+    purpose varchar(32) not null check (purpose in ('GENERAL', 'ACCOUNTS_PAYABLE')),
     currency varchar(3) not null check (currency in ('USD', 'CAD')),
     active boolean not null default true,
     first_entry_at timestamptz,
     created_at timestamptz not null,
     updated_at timestamptz not null,
-    unique (tenant_id, code)
+    unique (tenant_id, code),
+    check (purpose <> 'ACCOUNTS_PAYABLE' or account_type = 'LIABILITY')
 );
 
 create index idx_account_tenant_active
     on account_schema.account(tenant_id, active, code, id);
+
+create unique index uq_account_active_ap_currency
+    on account_schema.account(tenant_id, currency)
+    where purpose = 'ACCOUNTS_PAYABLE' and active;
 
 create table vendor_schema.vendor (
     id uuid primary key,
