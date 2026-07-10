@@ -1,0 +1,10 @@
+type WebhookSecretRotationPayload {
+  publicKey: String!
+  secret: String!
+  previousValidUntil: DateTime
+  correlationId: ID!
+}
+
+extend type Mutation {
+  rotateWebhookSecret(publicKey: String!): WebhookSecretRotationPayload!
+}

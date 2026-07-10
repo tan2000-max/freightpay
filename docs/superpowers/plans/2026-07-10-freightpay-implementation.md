@@ -585,19 +585,23 @@ git commit -m "feat: add invoice posting lifecycle"
 ### Task 8: Concurrent idempotent payments and signed webhook
 
 **Files:**
-- Create: `backend/src/main/resources/db/migration/V5__payments_webhooks.sql`
-- Create: `backend/src/main/java/com/freightpay/payments/Payment.java`, `PaymentApplication.java`, `PaymentOutcome.java`
-- Create: `backend/src/main/java/com/freightpay/payments/PaymentRepository.java`, `PaymentApplicationRepository.java`
-- Create: `backend/src/main/java/com/freightpay/payments/ApplyPaymentCommand.java`, `PaymentService.java`, `PaymentGraphqlController.java`
-- Create: `backend/src/main/java/com/freightpay/webhooks/WebhookEvent.java`, `WebhookConfiguration.java`
-- Create: `backend/src/main/java/com/freightpay/webhooks/HmacVerifier.java`, `PaymentWebhookController.java`
-- Create: `backend/src/main/resources/graphql/payments.graphqls`
-- Create: `backend/src/test/java/com/freightpay/payments/PaymentServiceIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/payments/PaymentConcurrencyIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/webhooks/PaymentWebhookControllerTest.java`
+- Create: `backend/src/main/resources/db/migration/V5__payments.sql`
+- Create: `backend/src/main/java/com/freightpay/payment/domain/entity/Payment.java`, `PaymentApplication.java`, `PaymentOutcome.java`
+- Create: `backend/src/main/java/com/freightpay/payment/domain/repository/PaymentRepository.java`, `PaymentApplicationRepository.java`
+- Create: `backend/src/main/java/com/freightpay/payment/domain/command/ApplyPaymentCommand.java`
+- Create: `backend/src/main/java/com/freightpay/payment/domain/service/PaymentService.java`, `PaymentProcessingTransaction.java`, `PaymentRecoveryService.java`
+- Create: `backend/src/main/java/com/freightpay/payment/infra/graphql/PaymentGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/webhook/domain/entity/WebhookEvent.java`, `WebhookConfiguration.java`
+- Create: `backend/src/main/java/com/freightpay/webhook/infra/security/HmacVerifier.java`, `WebhookSecretCipher.java`
+- Create: `backend/src/main/java/com/freightpay/webhook/infra/http/PaymentWebhookController.java`
+- Create: `backend/src/main/resources/graphql/payments.graphqls`, `webhooks.graphqls`
+- Create: `backend/src/test/java/com/freightpay/payment/PaymentServiceIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/payment/PaymentConcurrencyIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/payment/infra/graphql/PaymentGraphqlIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/webhook/infra/http/PaymentWebhookControllerIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `PaymentResult PaymentService.apply(ApplyPaymentCommand)` shared by GraphQL simulation and REST webhook.
+- Produces: `PaymentResult PaymentService.apply(PaymentAttempt)` shared by GraphQL simulation and REST webhook.
 - Produces: durable Applied/Rejected/replayed outcomes and `IDEMPOTENCY_CONFLICT` for fingerprint mismatch.
 
 - [ ] **Step 1: Write deterministic race and webhook-auth tests**
@@ -623,7 +627,7 @@ void identicalWebhookReplayReturnsOneEffect() {
 
 - [ ] **Step 2: Verify payment tests fail**
 
-Run: `cd backend && ./mvnw -Dtest='PaymentServiceIntegrationTest,PaymentConcurrencyIntegrationTest,PaymentWebhookControllerTest' test`
+Run: `cd backend && ./mvnw -Dtest='PaymentServiceIntegrationTest,PaymentConcurrencyIntegrationTest,PaymentGraphqlIntegrationTest,PaymentWebhookControllerIntegrationTest' test`
 Expected: FAIL because payment, locking, and webhook modules are absent.
 
 - [ ] **Step 3: Implement lock-then-recalculate payment processing**
@@ -636,7 +640,7 @@ Admin-only secret rotation returns the new plaintext secret once, stores AES-256
 
 - [ ] **Step 4: Repeatedly verify all race outcomes**
 
-Run: `cd backend && ./mvnw -Dtest='PaymentServiceIntegrationTest,PaymentConcurrencyIntegrationTest,PaymentWebhookControllerTest' -Dsurefire.rerunFailingTestsCount=2 test`
+Run: `cd backend && ./mvnw -Dtest='PaymentServiceIntegrationTest,PaymentConcurrencyIntegrationTest,PaymentGraphqlIntegrationTest,PaymentWebhookControllerIntegrationTest' -Dsurefire.rerunFailingTestsCount=2 test`
 Expected: PASS for 8k/4k overage race, two full-payment race, identical event race, two event IDs/one provider payment, mismatch conflict, lost response replay, signature failures, and cross-tenant identity reuse.
 
 - [ ] **Step 5: Commit**

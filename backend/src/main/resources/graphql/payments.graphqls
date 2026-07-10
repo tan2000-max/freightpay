@@ -1,0 +1,73 @@
+enum PaymentOutcome {
+  APPLIED
+  REJECTED
+}
+
+enum PaymentRejectionCode {
+  OVERPAYMENT
+  AMOUNT_BELOW_MINIMUM_EFFECT
+  CURRENCY_MISMATCH
+  SOURCE_ACCOUNT_INVALID
+  INVOICE_NOT_PAYABLE
+}
+
+type Payment {
+  id: ID!
+  provider: String!
+  providerPaymentId: String!
+  outcome: PaymentOutcome!
+  rejectionCode: PaymentRejectionCode
+  rejectionDetail: String
+  invoiceId: ID!
+  sourceAccountId: ID!
+  sourceAmountMinor: Long!
+  sourceCurrency: Currency!
+  appliedInvoiceAmountMinor: Long
+  invoiceCurrency: Currency!
+  baseAmountMinor: Long
+  baseCurrency: Currency!
+  rateVersionId: ID
+  rateValue: BigDecimal
+  journalId: ID
+  invoiceOutstandingMinor: Long!
+  availableSettlementMinor: Long!
+  correlationId: ID!
+  occurredAt: DateTime!
+  createdAt: DateTime!
+}
+
+type PaymentEdge {
+  cursor: String!
+  node: Payment!
+}
+
+type PaymentConnection {
+  edges: [PaymentEdge!]!
+  pageInfo: PageInfo!
+}
+
+input ApplyPaymentInput {
+  provider: String!
+  providerPaymentId: String!
+  invoiceId: ID!
+  sourceAccountId: ID!
+  amountMinor: Long!
+  currency: Currency!
+  occurredAt: DateTime!
+}
+
+type PaymentPayload {
+  payment: Payment!
+  outstandingInvoiceMinor: Long!
+  replayed: Boolean!
+  correlationId: ID!
+}
+
+extend type Query {
+  payments(first: Int = 25, after: String, invoiceId: ID): PaymentConnection!
+  payment(id: ID!): Payment
+}
+
+extend type Mutation {
+  applyPayment(input: ApplyPaymentInput!): PaymentPayload!
+}

@@ -42,6 +42,15 @@ public class AccountService {
   }
 
   @Transactional(readOnly = true)
+  public Account requireAsset(Long accountId, Currency expectedCurrency) {
+    Account account = requirePostable(accountId, expectedCurrency);
+    if (account.getAccountType() != AccountType.ASSET) {
+      throw new AccountNotPostableException("Payment source requires an Asset account");
+    }
+    return account;
+  }
+
+  @Transactional(readOnly = true)
   public Account requireAccountsPayable(Currency currency) {
     return accountRepository
         .findByPurposeAndCurrencyAndActiveTrue(AccountPurpose.ACCOUNTS_PAYABLE, currency)

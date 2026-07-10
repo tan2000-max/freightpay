@@ -36,7 +36,7 @@ public class SecurityConfiguration {
                 requests
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()
-                    .requestMatchers("/auth/**", "/actuator/health/**")
+                    .requestMatchers("/auth/**", "/webhooks/payments", "/actuator/health/**")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

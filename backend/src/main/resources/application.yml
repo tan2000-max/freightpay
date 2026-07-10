@@ -34,6 +34,8 @@ server:
 freightpay:
   security:
     allowed-origin: ${FREIGHTPAY_ALLOWED_ORIGIN:http://localhost:5173}
+    webhook:
+      master-key: ${FREIGHTPAY_WEBHOOK_MASTER_KEY:}
     jwt:
       issuer: freightpay
       audience: freightpay-api
