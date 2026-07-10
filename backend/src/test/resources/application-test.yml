@@ -1,0 +1,7 @@
+spring:
+  main:
+    banner-mode: off
+  graphql:
+    schema:
+      introspection:
+        enabled: true

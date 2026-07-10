@@ -1,0 +1,8 @@
+scalar BigDecimal
+scalar Date
+scalar DateTime
+scalar Long
+
+type Query {
+  health: String!
+}
