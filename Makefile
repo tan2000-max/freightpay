@@ -15,7 +15,7 @@ frontend-check:
 verify: backend-test frontend-check
 
 render-build:
-	docker build -f Dockerfile.render -t freightpay-render .
+	docker build -f Dockerfile -t freightpay-render .
 
 render-smoke:
 	./scripts/render-smoke.sh

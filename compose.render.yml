@@ -16,7 +16,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile.render
+      dockerfile: Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: render
       PORT: "10000"

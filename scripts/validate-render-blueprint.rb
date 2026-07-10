@@ -13,6 +13,7 @@ database = databases.fetch(0)
 abort "Render web service topology is invalid" unless service.values_at("type", "runtime", "plan", "region") == ["web", "docker", "free", "oregon"]
 abort "Render health check is invalid" unless service["healthCheckPath"] == "/actuator/health/readiness"
 abort "Render deploys must wait for checks" unless service["autoDeployTrigger"] == "checksPass"
+abort "Free Render services cannot set a shutdown delay" if service.key?("maxShutdownDelaySeconds")
 environment = service.fetch("envVars").to_h { |entry| [entry.fetch("key"), entry] }
 manual_secrets =
   %w[

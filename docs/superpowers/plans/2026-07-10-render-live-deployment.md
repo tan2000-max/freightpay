@@ -546,14 +546,14 @@ git commit -m "feat: serve the live console from Spring Boot"
 ### Task 4: Build and smoke-test the combined production image
 
 **Files:**
-- Create: `Dockerfile.render`
+- Create: `Dockerfile`
 - Create: `.dockerignore`
 - Create: `compose.render.yml`
 - Create: `scripts/render-smoke.sh`
 - Modify: `Makefile`
 
 **Interfaces:**
-- `Dockerfile.render` produces one non-root Java 21 image containing the Vite live bundle and Spring Boot application.
+- `Dockerfile` produces one non-root Java 21 image containing the Vite live bundle and Spring Boot application.
 - `compose.render.yml` runs that exact image under the `render` profile against PostgreSQL 17.
 - `scripts/render-smoke.sh` generates ephemeral RSA/AES secrets outside the repository, starts the stack, and proves readiness, SPA deep links, GraphQL protection, login, and tenant identity.
 
@@ -586,7 +586,7 @@ curl --fail --silent \
 
 Run: `./scripts/render-smoke.sh`
 
-Expected: FAIL because `Dockerfile.render` and `compose.render.yml` do not exist.
+Expected: FAIL because `Dockerfile` and `compose.render.yml` do not exist.
 
 - [ ] **Step 2: Add the multi-stage image**
 
@@ -643,7 +643,7 @@ Add `render-build` and `render-smoke` phony targets to `Makefile`:
 
 ```make
 render-build:
-	docker build -f Dockerfile.render -t freightpay-render .
+	docker build -f Dockerfile -t freightpay-render .
 
 render-smoke:
 	./scripts/render-smoke.sh
@@ -652,7 +652,7 @@ render-smoke:
 Commit:
 
 ```bash
-git add Dockerfile.render .dockerignore compose.render.yml scripts/render-smoke.sh Makefile
+git add Dockerfile .dockerignore compose.render.yml scripts/render-smoke.sh Makefile
 git commit -m "build: package the combined Render service"
 ```
 
@@ -699,11 +699,10 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerfilePath: ./Dockerfile.render
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health/readiness
     autoDeployTrigger: checksPass
-    maxShutdownDelaySeconds: 30
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: render
@@ -747,7 +746,7 @@ After backend and frontend jobs pass, the container job must:
 1. validate `compose.yml` and `compose.render.yml`;
 2. validate the Blueprint assertions;
 3. run `scripts/scan-tracked-secrets.sh`;
-4. build `Dockerfile.render`; and
+4. build `Dockerfile`; and
 5. run `scripts/render-smoke.sh`.
 
 The smoke script owns cleanup even when a check fails. Keep the existing backend/frontend image builds so local Compose remains covered.
