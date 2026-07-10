@@ -6,12 +6,15 @@
 
 **Architecture:** A Java 21 Spring Boot 4.1 transactional modular monolith owns one PostgreSQL database and exposes schema-first GraphQL, REST authentication, and a signed payment webhook. A React 19.2 application uses Apollo Client 4, while module boundaries, Hibernate discriminator tenancy, append-only journals, pessimistic locks, and database uniqueness preserve the approved invariants.
 
-**Tech Stack:** Java 21, Maven 3.9.11, Spring Boot 4.1.0, Spring GraphQL 2.0.x, Spring Security 7.1.x, Hibernate ORM 7.2.x, PostgreSQL 17, Flyway, Testcontainers, jqwik, ArchUnit, React 19.2.7, TypeScript, Vite 8.1, Apollo Client 4.x, React Router, Vitest, Testing Library, axe-core, Playwright, Docker Compose, Render Blueprint, GitHub Actions.
+**Tech Stack:** Java 21, Maven 3.9.11, Spring Boot 4.1.0, Spring GraphQL 2.0.x, Spring Security 7.1.x, Hibernate ORM 7.4.x, Lombok 1.18.46, PostgreSQL 17, Flyway, Testcontainers, jqwik, ArchUnit, React 19.2.7, TypeScript, Vite 8.1, Apollo Client 4.x, React Router, Vitest, Testing Library, axe-core, Playwright, Docker Compose, Render Blueprint, GitHub Actions.
 
 ## Global Constraints
 
 - Repository-local Git identity is `tan2000-max <taneshat2000@gmail.com>`; do not change global Git configuration.
 - Backend is one Maven application under `backend/`; do not create Maven submodules.
+- Mirror Zeus package structure inside each bounded context: `domain/entity`, `domain/repository`, `domain/command`, `domain/query`, `domain/service`, and `infra/<adapter>`; never flatten entities, repositories, commands, and transport adapters into one package.
+- Use Lombok in the Zeus style: JPA entities use `@Data`; command input classes use `@Data @Builder`; keep explicit constructors on Spring components where dependency injection clarity matters.
+- Shared cross-cutting code belongs under `common/` (`common/multitenant`, `common/repository`, `common/command`, `common/config`, `common/money`, `common/error`, and `common/pagination`).
 - Every tenant-owned JPA entity has a non-null `UUID tenantId` annotated with Hibernate `@TenantId`.
 - Every tenant-owned repository extends `FreightPayRepository`; application repositories use derived queries or JPQL and no native SQL.
 - Tenant context derives from authenticated membership or verified webhook configuration, never from a business input tenant ID, and is cleared in `finally`.
@@ -31,19 +34,25 @@
 ```text
 backend/src/main/java/com/freightpay/
 ├── FreightPayApplication.java
-├── shared/       clocks, money, errors, pagination, persistence
-├── tenancy/      tenant context, resolver, execution boundary, tenant entity
-├── identity/     users, memberships, JWT, refresh sessions, REST auth
-├── audit/        append-only audit events
-├── fx/           daily USD/CAD versions, snapshots, conversion
-├── accounts/     chart of accounts and derived balances
-├── vendors/      vendor master data
-├── ledger/       journals, entries, posting engine, manual journals
-├── invoices/     drafts, lines, send posting, projected status
-├── payments/     applications, invoice locking, idempotency
-├── refunds/      cumulative reversal allocation
-├── webhooks/     raw-body HMAC authentication and response mapping
-└── dashboard/    tenant-scoped read projections
+├── common/
+│   ├── command/          tenant-aware command execution boundary
+│   ├── config/           clocks and GraphQL scalar wiring
+│   ├── multitenant/      thread-local context and Hibernate resolver
+│   ├── repository/       Zeus-style tenant-safe base repository
+│   ├── money/            exact money and FX allocation primitives
+│   ├── error/            domain and GraphQL error contracts
+│   └── pagination/       cursor connection primitives
+├── identity/             domain/{entity,repository,command,service}, infra/{http,security}
+├── audit/                domain/{entity,repository,command,query}, infra/graphql
+├── fx/                   domain/{entity,repository,command,query,service}, infra/graphql
+├── account/              domain/{entity,repository,command,query}, infra/graphql
+├── vendor/               domain/{entity,repository,command,query}, infra/graphql
+├── ledger/               domain/{entity,repository,command,query,service}, infra/graphql
+├── invoice/              domain/{entity,repository,command,query,service}, infra/graphql
+├── payment/              domain/{entity,repository,command,query,service}, infra/graphql
+├── refund/               domain/{entity,repository,command,query,service}, infra/graphql
+├── webhook/              domain/{entity,repository,command}, infra/http
+└── dashboard/            domain/query, infra/graphql
 
 frontend/src/
 ├── app/          router, providers, session, Apollo transport
@@ -150,20 +159,19 @@ git commit -m "build: scaffold FreightPay applications"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V1__identity_tenancy_audit.sql`
-- Create: `backend/src/main/java/com/freightpay/tenancy/Tenant.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/TenantContext.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/TenantIdentifierResolver.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/TenantExecution.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/TenantOwnedEntity.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/FreightPayRepository.java`
-- Create: `backend/src/main/java/com/freightpay/tenancy/FreightPayRepositoryImpl.java`
-- Create: `backend/src/main/java/com/freightpay/audit/AuditEvent.java`, `AuditEventRepository.java`, `AuditService.java`
-- Modify: `backend/src/main/java/com/freightpay/FreightPayApplication.java`
+- Create: `backend/src/main/java/com/freightpay/common/multitenant/TenantContext.java`, `TenantContextThreadLocal.java`, `TenantIdentifierResolver.java`
+- Create: `backend/src/main/java/com/freightpay/common/command/Command.java`, `CommandExecutor.java`, `TenantAwareExecutionCommand.java`, `RootTenantExecutionCommand.java`, `impl/CommandExecutorImpl.java`
+- Create: `backend/src/main/java/com/freightpay/common/repository/FreightPayRepository.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/entity/Tenant.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/repository/TenantRepository.java`
+- Create: `backend/src/main/java/com/freightpay/audit/domain/entity/AuditEvent.java`
+- Create: `backend/src/main/java/com/freightpay/audit/domain/repository/AuditEventRepository.java`
+- Create: `backend/src/main/java/com/freightpay/audit/domain/command/RecordAuditEventCommand.java`
 - Create: `backend/src/test/java/com/freightpay/support/PostgresIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/tenancy/TenantIsolationIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/common/multitenant/TenantIsolationIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `TenantExecution.inTenant(UUID, TenantPrincipal, Supplier<T>)`, `TenantContext.require()`, and tenant-filtered `FreightPayRepository<T, UUID>`.
+- Produces: `CommandExecutor.executeWithinTenant(TenantContext, Command<T>)`, `TenantContextThreadLocal.requireTenantContext()`, and tenant-filtered `FreightPayRepository<T, UUID>`.
 - Produces: shared Testcontainers PostgreSQL 17 base test.
 
 - [ ] **Step 1: Write the two-tenant isolation and cleanup tests**
@@ -171,20 +179,20 @@ git commit -m "build: scaffold FreightPay applications"
 ```java
 @Test
 void findByIdCannotCrossTenantBoundary() {
-    UUID eventId = tenantExecution.inTenant(TENANT_A, PRINCIPAL_A,
-            () -> auditService.record("TENANT_PROBE", "Tenant", TENANT_A, Map.of()).id());
-    tenantExecution.inTenant(TENANT_B, PRINCIPAL_B,
+    UUID eventId = commandExecutor.executeWithinTenant(systemTenant(TENANT_A),
+            () -> recordAuditEventCommand.execute(data("TENANT_PROBE", TENANT_A)).getId());
+    commandExecutor.executeWithinTenant(systemTenant(TENANT_B),
             () -> assertThat(auditEventRepository.findById(eventId)).isEmpty());
 }
 
 @Test
 void tenantContextIsClearedWhenCommandThrows() {
-    assertThatThrownBy(() -> tenantExecution.inTenant(TENANT_A, PRINCIPAL_A, () -> {
+    assertThatThrownBy(() -> commandExecutor.executeWithinTenant(systemTenant(TENANT_A), () -> {
         throw new IllegalStateException("boom");
     })).isInstanceOf(IllegalStateException.class);
-    assertThat(TenantContext.current()).isEmpty();
+    assertThat(TenantContextThreadLocal.getTenantContext()).isNull();
     assertThat(tenantIdentifierResolver.resolveCurrentTenantIdentifier())
-            .isEqualTo(TenantIdentifierResolver.UNSCOPED_TENANT);
+            .isEqualTo(TenantIdentifierResolver.UNSCOPED_TENANT_ID);
 }
 ```
 
@@ -196,39 +204,35 @@ Expected: FAIL on missing tenant classes and migration.
 - [ ] **Step 3: Implement Zeus-style discriminator tenancy**
 
 ```java
-public final class TenantContext {
-    private static final ThreadLocal<TenantPrincipal> CURRENT = new ThreadLocal<>();
-
-    public static Optional<TenantPrincipal> current() { return Optional.ofNullable(CURRENT.get()); }
-    public static TenantPrincipal require() { return current().orElseThrow(MissingTenantException::new); }
-    static void install(TenantPrincipal principal) { CURRENT.set(principal); }
-    static void clear() { CURRENT.remove(); }
-
-    private TenantContext() { }
+@Builder
+@Data
+public class TenantContext {
+    private UUID tenantId;
+    private UUID userId;
+    private UUID membershipId;
+    private UUID sessionId;
+    @Builder.Default private Set<String> roles = Set.of();
 }
 ```
 
 ```java
-@MappedSuperclass
-public abstract class TenantOwnedEntity {
+@Entity
+@Data
+public class AuditEvent {
     @TenantId
     @Column(name = "tenant_id", nullable = false, updatable = false)
     private UUID tenantId;
-
-    protected TenantOwnedEntity(UUID tenantId) { this.tenantId = tenantId; }
-    protected TenantOwnedEntity() { }
-    public UUID tenantId() { return tenantId; }
 }
 ```
 
-`FreightPayRepository` overrides identifier deletion and lookup through query-backed methods, matching the inspected Zeus behavior. The migration creates `tenant`, `app_user`, `tenant_membership`, `refresh_session`, and `audit_event`, with tenant-leading indexes and database checks.
+`FreightPayRepository` is a Zeus-style `@NoRepositoryBean` interface with default query-backed identifier lookup and deletion methods; there is no custom `SimpleJpaRepository` implementation. The migration creates separate `identity_schema` and `audit_schema` module schemas, plus `tenant`, `app_user`, `tenant_membership`, `refresh_session`, and `audit_event`, with tenant-leading indexes and database checks.
 
-Add `@EnableJpaRepositories(repositoryBaseClass = FreightPayRepositoryImpl.class)` to `FreightPayApplication`. `AuditService.record(action, targetType, targetId, sanitizedMetadata)` is available from this task onward so every security and financial task records its event in the same transaction.
+`RecordAuditEventCommand.execute(RecordAuditEventCommandData)` is available from this task onward so every security and financial command records its event in the same transaction.
 
 - [ ] **Step 4: Prove positive visibility, negative isolation, and finally cleanup**
 
 Run: `cd backend && ./mvnw -Dtest=TenantIsolationIntegrationTest test`
-Expected: PASS for Tenant A visibility, Tenant B non-visibility, same external IDs in separate tenants, and exception cleanup.
+Expected: PASS for Tenant A visibility, Tenant B non-visibility, identifier lookup/deletion isolation, nested-execution safety, and exception cleanup.
 
 - [ ] **Step 5: Commit**
 
