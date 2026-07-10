@@ -9,5 +9,7 @@ public interface PaymentApplicationRepository
 
   List<PaymentApplication> findByInvoiceIdOrderByCreatedAtAsc(Long invoiceId);
 
+  List<PaymentApplication> findByInvoiceIdInOrderByCreatedAtAsc(List<Long> invoiceIds);
+
   List<PaymentApplication> findByPaymentIdOrderByCreatedAtAsc(Long paymentId);
 }

@@ -77,3 +77,20 @@ create index idx_audit_tenant_occurred
     on audit_schema.audit_event(tenant_id, occurred_at desc, id desc);
 create index idx_audit_tenant_target
     on audit_schema.audit_event(tenant_id, target_type, target_id, occurred_at desc);
+
+create function audit_schema.reject_audit_mutation()
+returns trigger
+language plpgsql
+as $$
+begin
+    raise exception 'audit history is append-only';
+end;
+$$;
+
+create trigger audit_event_reject_update
+before update on audit_schema.audit_event
+for each row execute function audit_schema.reject_audit_mutation();
+
+create trigger audit_event_reject_delete
+before delete on audit_schema.audit_event
+for each row execute function audit_schema.reject_audit_mutation();

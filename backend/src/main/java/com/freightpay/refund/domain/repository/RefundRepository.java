@@ -23,4 +23,7 @@ public interface RefundRepository extends FreightPayRepository<Refund, Long> {
   List<Refund> findByPaymentIdAndOutcomeOrderByCreatedAtAsc(Long paymentId, RefundOutcome outcome);
 
   List<Refund> findByInvoiceIdAndOutcomeOrderByCreatedAtAsc(Long invoiceId, RefundOutcome outcome);
+
+  List<Refund> findByInvoiceIdInAndOutcomeOrderByCreatedAtAsc(
+      List<Long> invoiceIds, RefundOutcome outcome);
 }

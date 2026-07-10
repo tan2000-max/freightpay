@@ -1,0 +1,30 @@
+type CurrencyExposure {
+  currency: Currency!
+  outstandingMinor: Long!
+}
+
+type PriorityInvoice {
+  invoiceId: ID!
+  invoiceNumber: String!
+  vendorName: String!
+  status: InvoiceStatus!
+  dueDate: Date!
+  outstandingMinor: Long!
+  currency: Currency!
+}
+
+type DashboardSummary {
+  openInvoiceCount: Long!
+  overdueInvoiceCount: Long!
+  dueSoonInvoiceCount: Long!
+  outstandingBaseMinor: Long!
+  baseCurrency: Currency!
+  appliedPaymentCount: Long!
+  appliedRefundCount: Long!
+  exposures: [CurrencyExposure!]!
+  priorityInvoices: [PriorityInvoice!]!
+}
+
+extend type Query {
+  dashboard: DashboardSummary!
+}

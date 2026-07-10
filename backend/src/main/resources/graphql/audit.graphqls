@@ -1,0 +1,25 @@
+type AuditEvent {
+  id: ID!
+  actorUserId: ID
+  actorMembershipId: ID
+  action: String!
+  targetType: String!
+  targetId: String!
+  correlationId: ID!
+  metadataJson: String!
+  occurredAt: DateTime!
+}
+
+type AuditEventEdge {
+  cursor: String!
+  node: AuditEvent!
+}
+
+type AuditEventConnection {
+  edges: [AuditEventEdge!]!
+  pageInfo: PageInfo!
+}
+
+extend type Query {
+  auditEvents(first: Int = 25, after: String): AuditEventConnection!
+}

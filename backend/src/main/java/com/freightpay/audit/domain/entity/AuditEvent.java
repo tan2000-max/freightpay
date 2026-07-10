@@ -19,25 +19,25 @@ public class AuditEvent {
   @Column(name = "tenant_id", nullable = false, updatable = false)
   private Long tenantId;
 
-  @Column(name = "actor_user_id")
+  @Column(name = "actor_user_id", updatable = false)
   private Long actorUserId;
 
-  @Column(name = "actor_membership_id")
+  @Column(name = "actor_membership_id", updatable = false)
   private Long actorMembershipId;
 
-  @Column(nullable = false)
+  @Column(nullable = false, updatable = false)
   private String action;
 
-  @Column(name = "target_type", nullable = false)
+  @Column(name = "target_type", nullable = false, updatable = false)
   private String targetType;
 
-  @Column(name = "target_id", nullable = false)
+  @Column(name = "target_id", nullable = false, updatable = false)
   private String targetId;
 
-  @Column(name = "correlation_id", nullable = false)
+  @Column(name = "correlation_id", nullable = false, updatable = false)
   private Long correlationId;
 
-  @Column(name = "metadata_json", nullable = false)
+  @Column(name = "metadata_json", nullable = false, updatable = false)
   private String metadataJson;
 
   @Column(name = "occurred_at", nullable = false, updatable = false)
