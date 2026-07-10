@@ -4,6 +4,9 @@ import com.freightpay.account.domain.exception.AccountConflictException;
 import com.freightpay.account.domain.exception.AccountNotFoundException;
 import com.freightpay.account.domain.exception.AccountNotPostableException;
 import com.freightpay.common.idgen.IdGenerator;
+import com.freightpay.fx.domain.exception.BackdatedExchangeRateException;
+import com.freightpay.fx.domain.exception.ExchangeRateConflictException;
+import com.freightpay.fx.domain.exception.RateNotFoundException;
 import com.freightpay.identity.domain.exception.ForbiddenException;
 import com.freightpay.invoice.domain.exception.InvoiceConflictException;
 import com.freightpay.invoice.domain.exception.InvoiceImmutableException;
@@ -47,7 +50,8 @@ public class GraphqlExceptionResolver extends DataFetcherExceptionResolverAdapte
         || exception instanceof VendorNotFoundException
         || exception instanceof InvoiceNotFoundException
         || exception instanceof PaymentNotFoundException
-        || exception instanceof RefundNotFoundException) {
+        || exception instanceof RefundNotFoundException
+        || exception instanceof RateNotFoundException) {
       code = "NOT_FOUND";
       errorType = ErrorType.NOT_FOUND;
       message = "The requested resource was not found";
@@ -67,6 +71,8 @@ public class GraphqlExceptionResolver extends DataFetcherExceptionResolverAdapte
         || exception instanceof InvoiceImmutableException
         || exception instanceof JournalConflictException
         || exception instanceof RefundConflictException
+        || exception instanceof ExchangeRateConflictException
+        || exception instanceof BackdatedExchangeRateException
         || exception instanceof AccountNotPostableException) {
       code = "CONFLICT";
       errorType = ErrorType.BAD_REQUEST;

@@ -1,0 +1,38 @@
+type ExchangeRate {
+  id: ID!
+  baseCurrency: Currency!
+  quoteCurrency: Currency!
+  rate: BigDecimal!
+  effectiveDate: Date!
+  createdAt: DateTime!
+  createdBy: ID
+  correlationId: ID!
+}
+
+type ExchangeRateEdge {
+  cursor: String!
+  node: ExchangeRate!
+}
+
+type ExchangeRateConnection {
+  edges: [ExchangeRateEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateExchangeRateInput {
+  rate: BigDecimal!
+  effectiveDate: Date!
+}
+
+type ExchangeRatePayload {
+  exchangeRate: ExchangeRate!
+  correlationId: ID!
+}
+
+extend type Query {
+  exchangeRates(first: Int = 25, after: String): ExchangeRateConnection!
+}
+
+extend type Mutation {
+  createExchangeRate(input: CreateExchangeRateInput!): ExchangeRatePayload!
+}
