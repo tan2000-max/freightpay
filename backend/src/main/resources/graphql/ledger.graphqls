@@ -1,0 +1,81 @@
+enum JournalType {
+  MANUAL
+  INVOICE
+  PAYMENT
+  REFUND
+}
+
+enum EntrySide {
+  DEBIT
+  CREDIT
+}
+
+type JournalEntry {
+  id: ID!
+  accountId: ID!
+  sequence: Int!
+  side: EntrySide!
+  nativeAmountMinor: Long!
+  nativeCurrency: Currency!
+  baseAmountMinor: Long!
+  baseCurrency: Currency!
+  rateVersionId: ID
+  rateValue: BigDecimal
+  createdAt: DateTime!
+}
+
+type Journal {
+  id: ID!
+  journalType: JournalType!
+  businessReference: String!
+  effectiveDate: Date!
+  description: String
+  baseCurrency: Currency!
+  correlationId: ID!
+  postedAt: DateTime!
+  entries: [JournalEntry!]!
+}
+
+type JournalEdge {
+  cursor: String!
+  node: Journal!
+}
+
+type JournalConnection {
+  edges: [JournalEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AccountBalance {
+  accountId: ID!
+  nativeCurrency: Currency!
+  nativeBalanceMinor: Long!
+  baseCurrency: Currency!
+  baseBalanceMinor: Long!
+}
+
+input PostManualJournalInput {
+  clientReference: String!
+  debitAccountId: ID!
+  creditAccountId: ID!
+  amountMinor: Long!
+  currency: Currency!
+  effectiveDate: Date!
+  description: String
+}
+
+type ManualJournalPayload {
+  journal: Journal!
+  correlationId: ID!
+  replayed: Boolean!
+}
+
+extend type Query {
+  journals(first: Int = 25, after: String): JournalConnection!
+  journal(id: ID!): Journal
+  accountBalance(accountId: ID!): AccountBalance!
+}
+
+extend type Mutation {
+  postManualJournal(input: PostManualJournalInput!): ManualJournalPayload!
+}

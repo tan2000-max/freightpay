@@ -12,6 +12,7 @@ create table fx_schema.exchange_rate (
     created_at timestamptz not null,
     created_by bigint,
     correlation_id bigint not null,
+    unique (tenant_id, id),
     unique (tenant_id, base_currency, quote_currency, effective_date)
 );
 

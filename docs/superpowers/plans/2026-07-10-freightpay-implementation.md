@@ -449,19 +449,21 @@ git commit -m "feat: add accounts and vendor masters"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V3__ledger.sql`
-- Create: `backend/src/main/java/com/freightpay/ledger/Journal.java`, `JournalEntry.java`, `JournalType.java`, `EntrySide.java`
-- Create: `backend/src/main/java/com/freightpay/ledger/JournalRepository.java`, `JournalEntryRepository.java`
-- Create: `backend/src/main/java/com/freightpay/ledger/PostingDraft.java`, `PostingLine.java`, `LedgerPostingService.java`
-- Create: `backend/src/main/java/com/freightpay/ledger/ManualJournalCommand.java`, `ManualJournalService.java`, `LedgerGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/domain/entity/Journal.java`, `JournalEntry.java`, `JournalType.java`, `EntrySide.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/domain/repository/JournalRepository.java`, `JournalEntryRepository.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/domain/service/PostingDraft.java`, `PostingLine.java`, `LedgerPostingService.java`, `LedgerMath.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/domain/command/PostManualJournalCommand.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/domain/query/LedgerQueryService.java`, `JournalQueryService.java`
+- Create: `backend/src/main/java/com/freightpay/ledger/infra/graphql/LedgerGraphqlController.java`
 - Create: `backend/src/main/resources/graphql/ledger.graphqls`
-- Create: `backend/src/test/java/com/freightpay/ledger/LedgerPostingServiceTest.java`
-- Create: `backend/src/test/java/com/freightpay/ledger/ManualJournalIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/ledger/LedgerBalanceProperties.java`
+- Create: `backend/src/test/java/com/freightpay/ledger/domain/service/LedgerPostingServiceIntegrationTest.java`, `LedgerMathProperties.java`
+- Create: `backend/src/test/java/com/freightpay/ledger/domain/command/PostManualJournalCommandIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/ledger/infra/graphql/LedgerGraphqlIntegrationTest.java`
 
 **Interfaces:**
-- Produces: `JournalId LedgerPostingService.post(PostingDraft)`; callers provide native and exact shared base amounts.
-- Produces: `ManualJournalResult ManualJournalService.post(PostManualJournalCommand)`.
-- Produces: `AccountBalance LedgerQueryService.balance(AccountId, DateRange)` derived from entries.
+- Produces: `Journal LedgerPostingService.post(PostingDraft)`; callers provide native and exact shared base amounts.
+- Produces: `ManualJournalResult PostManualJournalCommand.execute(PostManualJournalCommandData)`.
+- Produces: `AccountBalance LedgerQueryService.balance(Long)` derived from entries.
 
 - [ ] **Step 1: Write balance, immutability, and idempotency tests**
 
