@@ -30,3 +30,12 @@ management:
 
 server:
   shutdown: graceful
+
+freightpay:
+  security:
+    allowed-origin: ${FREIGHTPAY_ALLOWED_ORIGIN:http://localhost:5173}
+    jwt:
+      issuer: freightpay
+      audience: freightpay-api
+      private-key: ${FREIGHTPAY_JWT_PRIVATE_KEY:}
+      public-key: ${FREIGHTPAY_JWT_PUBLIC_KEY:}

@@ -11,24 +11,19 @@ import java.util.TreeMap;
 import java.util.UUID;
 import lombok.Builder;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@RequiredArgsConstructor
 public class RecordAuditEventCommand {
 
   private final AuditEventRepository auditEventRepository;
   private final Clock clock;
   private final ObjectMapper objectMapper;
-
-  public RecordAuditEventCommand(
-      AuditEventRepository auditEventRepository, Clock clock, ObjectMapper objectMapper) {
-    this.auditEventRepository = auditEventRepository;
-    this.clock = clock;
-    this.objectMapper = objectMapper;
-  }
 
   @Transactional
   public AuditEvent execute(RecordAuditEventCommandData data) {

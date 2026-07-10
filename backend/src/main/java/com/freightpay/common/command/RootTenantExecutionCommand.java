@@ -3,17 +3,13 @@ package com.freightpay.common.command;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
 import com.freightpay.common.multitenant.TenantIdentifierResolver;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class RootTenantExecutionCommand<T> implements Command<T> {
 
   private final TenantIdentifierResolver tenantIdentifierResolver;
   private final Command<T> command;
-
-  public RootTenantExecutionCommand(
-      TenantIdentifierResolver tenantIdentifierResolver, Command<T> command) {
-    this.tenantIdentifierResolver = tenantIdentifierResolver;
-    this.command = command;
-  }
 
   @Override
   public T execute() {

@@ -3,22 +3,15 @@ package com.freightpay.common.command;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantContextThreadLocal;
 import com.freightpay.common.multitenant.TenantIdentifierResolver;
+import lombok.RequiredArgsConstructor;
 
 /** Installs the same tenant in both application and Hibernate contexts for one command. */
+@RequiredArgsConstructor
 public class TenantAwareExecutionCommand<T> implements Command<T> {
 
   private final TenantIdentifierResolver tenantIdentifierResolver;
   private final TenantContext tenantContext;
   private final Command<T> command;
-
-  public TenantAwareExecutionCommand(
-      TenantIdentifierResolver tenantIdentifierResolver,
-      TenantContext tenantContext,
-      Command<T> command) {
-    this.tenantIdentifierResolver = tenantIdentifierResolver;
-    this.tenantContext = tenantContext;
-    this.command = command;
-  }
 
   @Override
   public T execute() {

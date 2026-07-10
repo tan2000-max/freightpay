@@ -13,7 +13,7 @@
 - Repository-local Git identity is `tan2000-max <taneshat2000@gmail.com>`; do not change global Git configuration.
 - Backend is one Maven application under `backend/`; do not create Maven submodules.
 - Mirror Zeus package structure inside each bounded context: `domain/entity`, `domain/repository`, `domain/command`, `domain/query`, `domain/service`, and `infra/<adapter>`; never flatten entities, repositories, commands, and transport adapters into one package.
-- Use Lombok in the Zeus style: JPA entities use `@Data`; command input classes use `@Data @Builder`; keep explicit constructors on Spring components where dependency injection clarity matters.
+- Use Lombok in the Zeus style: JPA entities use `@Data`, command input classes use `@Data @Builder`, and Spring components use `@RequiredArgsConstructor` with `final` dependencies for constructor injection without boilerplate.
 - Shared cross-cutting code belongs under `common/` (`common/multitenant`, `common/repository`, `common/command`, `common/config`, `common/money`, `common/error`, and `common/pagination`).
 - Every tenant-owned JPA entity has a non-null `UUID tenantId` annotated with Hibernate `@TenantId`.
 - Every tenant-owned repository extends `FreightPayRepository`; application repositories use derived queries or JPQL and no native SQL.
@@ -244,20 +244,18 @@ git commit -m "feat: establish tenant isolation boundary"
 ### Task 3: Self-contained authentication, membership-scoped JWTs, and roles
 
 **Files:**
-- Create: `backend/src/main/java/com/freightpay/identity/AppUser.java`, `TenantMembership.java`, `RefreshSession.java`, `Role.java`
-- Create: `backend/src/main/java/com/freightpay/identity/PasswordConfiguration.java`
-- Create: `backend/src/main/java/com/freightpay/identity/JwtService.java`
-- Create: `backend/src/main/java/com/freightpay/identity/RefreshTokenService.java`
-- Create: `backend/src/main/java/com/freightpay/identity/AuthService.java`
-- Create: `backend/src/main/java/com/freightpay/identity/AuthController.java`
-- Create: `backend/src/main/java/com/freightpay/identity/SecurityConfiguration.java`
-- Create: `backend/src/main/java/com/freightpay/identity/JwtTenantFilter.java`
-- Create: `backend/src/test/java/com/freightpay/identity/AuthServiceIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/identity/AuthControllerTest.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/entity/AppUser.java`, `TenantMembership.java`, `RefreshSession.java`, `Role.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/repository/AppUserRepository.java`, `TenantMembershipRepository.java`, `RefreshSessionRepository.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/command/LoginCommand.java`, `SelectTenantCommand.java`, `RefreshSessionCommand.java`, `LogoutCommand.java`
+- Create: `backend/src/main/java/com/freightpay/identity/domain/service/AuthService.java`, `RefreshTokenService.java`
+- Create: `backend/src/main/java/com/freightpay/identity/infra/security/PasswordConfiguration.java`, `JwtConfiguration.java`, `JwtService.java`, `JwtTenantFilter.java`, `SecurityConfiguration.java`
+- Create: `backend/src/main/java/com/freightpay/identity/infra/http/AuthController.java`
+- Create: `backend/src/test/java/com/freightpay/identity/domain/service/AuthServiceIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/identity/infra/http/AuthControllerTest.java`
 
 **Interfaces:**
-- Produces: `AuthService.login(LoginCommand)`, `selectTenant(SelectTenantCommand)`, `refresh(RawRefreshToken)`, and `logout(SessionId)`.
-- Produces: `TenantPrincipal(userId, membershipId, tenantId, role, sessionId)` installed for product requests.
+- Produces: `AuthService.login(LoginCommandData)`, `selectTenant(SelectTenantCommandData)`, `refresh(RawRefreshToken)`, and `logout(RawRefreshToken)`.
+- Produces: JWT-derived `TenantContext(userId, membershipId, tenantId, roles, sessionId)` installed for product requests.
 
 - [ ] **Step 1: Write authentication lifecycle tests**
 

@@ -6,16 +6,14 @@ import com.freightpay.common.command.RootTenantExecutionCommand;
 import com.freightpay.common.command.TenantAwareExecutionCommand;
 import com.freightpay.common.multitenant.TenantContext;
 import com.freightpay.common.multitenant.TenantIdentifierResolver;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class CommandExecutorImpl implements CommandExecutor {
 
   private final TenantIdentifierResolver tenantIdentifierResolver;
-
-  public CommandExecutorImpl(TenantIdentifierResolver tenantIdentifierResolver) {
-    this.tenantIdentifierResolver = tenantIdentifierResolver;
-  }
 
   @Override
   public <T> T executeWithinTenant(TenantContext tenantContext, Command<T> command) {
