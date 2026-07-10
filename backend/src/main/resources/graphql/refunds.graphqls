@@ -1,0 +1,69 @@
+enum RefundOutcome {
+  APPLIED
+  REJECTED
+}
+
+enum RefundRejectionCode {
+  REFUND_EXCEEDS_PAYMENT
+  AMOUNT_BELOW_MINIMUM_EFFECT
+}
+
+type Refund {
+  id: ID!
+  paymentId: ID!
+  invoiceId: ID!
+  provider: String!
+  providerRefundId: String!
+  outcome: RefundOutcome!
+  rejectionCode: RefundRejectionCode
+  paymentAmountMinor: Long!
+  paymentCurrency: Currency!
+  invoiceAmountMinor: Long
+  invoiceCurrency: Currency!
+  baseAmountMinor: Long
+  baseCurrency: Currency!
+  rateVersionId: ID
+  rateValue: BigDecimal
+  originalPaymentJournalId: ID!
+  journalId: ID
+  reason: String!
+  invoiceOutstandingMinor: Long!
+  refundablePaymentMinor: Long!
+  createdBy: ID!
+  correlationId: ID!
+  createdAt: DateTime!
+}
+
+type RefundEdge {
+  cursor: String!
+  node: Refund!
+}
+
+type RefundConnection {
+  edges: [RefundEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateRefundInput {
+  paymentId: ID!
+  provider: String!
+  providerRefundId: String!
+  amountMinor: Long!
+  reason: String!
+}
+
+type RefundPayload {
+  refund: Refund!
+  invoiceOutstandingMinor: Long!
+  replayed: Boolean!
+  correlationId: ID!
+}
+
+extend type Query {
+  refunds(first: Int = 25, after: String, paymentId: ID): RefundConnection!
+  refund(id: ID!): Refund
+}
+
+extend type Mutation {
+  createRefund(input: CreateRefundInput!): RefundPayload!
+}

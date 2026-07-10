@@ -39,6 +39,15 @@ public class LedgerPostingService {
 
   @Transactional
   public Journal post(PostingDraft draft) {
+    return post(draft, false);
+  }
+
+  @Transactional
+  public Journal postHistoricalReversal(PostingDraft draft) {
+    return post(draft, true);
+  }
+
+  private Journal post(PostingDraft draft, boolean historicalReversal) {
     TenantContext tenantContext = TenantContextThreadLocal.requireTenantContext();
     if (draft == null
         || draft.getJournalType() == null
@@ -87,7 +96,10 @@ public class LedgerPostingService {
             "Rate version and positive value must be supplied together");
       }
       Account account =
-          accountService.requirePostable(line.getAccountId(), line.getNativeCurrency());
+          historicalReversal
+              ? accountService.requireExistingCurrency(
+                  line.getAccountId(), line.getNativeCurrency())
+              : accountService.requirePostable(line.getAccountId(), line.getNativeCurrency());
       accounts.add(account);
       if (line.getSide() == EntrySide.DEBIT) {
         baseDebits = Math.addExact(baseDebits, line.getBaseAmountMinor());

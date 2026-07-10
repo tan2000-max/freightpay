@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-public class InvoicePaymentService {
+public class InvoiceSettlementService {
 
   private final InvoiceRepository invoiceRepository;
 
@@ -23,10 +23,19 @@ public class InvoicePaymentService {
   }
 
   @Transactional
-  public void markPaid(Invoice invoice, Instant paidAt) {
+  public void markPaid(Invoice invoice, Instant changedAt) {
     if (invoice.getState() != InvoiceState.PAID) {
       invoice.setState(InvoiceState.PAID);
-      invoice.setUpdatedAt(paidAt);
+      invoice.setUpdatedAt(changedAt);
+      invoiceRepository.save(invoice);
+    }
+  }
+
+  @Transactional
+  public void reopen(Invoice invoice, Instant changedAt) {
+    if (invoice.getState() == InvoiceState.PAID) {
+      invoice.setState(InvoiceState.SENT);
+      invoice.setUpdatedAt(changedAt);
       invoiceRepository.save(invoice);
     }
   }

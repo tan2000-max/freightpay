@@ -654,12 +654,16 @@ git commit -m "feat: process idempotent concurrent payments"
 
 **Files:**
 - Create: `backend/src/main/resources/db/migration/V6__refunds.sql`
-- Create: `backend/src/main/java/com/freightpay/refunds/Refund.java`, `RefundOutcome.java`, `RefundRepository.java`
-- Create: `backend/src/main/java/com/freightpay/refunds/CreateRefundCommand.java`, `RefundService.java`, `RefundGraphqlController.java`
+- Create: `backend/src/main/java/com/freightpay/refund/domain/entity/Refund.java`, `RefundOutcome.java`
+- Create: `backend/src/main/java/com/freightpay/refund/domain/repository/RefundRepository.java`
+- Create: `backend/src/main/java/com/freightpay/refund/domain/command/CreateRefundCommand.java`
+- Create: `backend/src/main/java/com/freightpay/refund/domain/service/RefundService.java`, `RefundProcessingTransaction.java`, `RefundRecoveryService.java`
+- Create: `backend/src/main/java/com/freightpay/refund/infra/graphql/RefundGraphqlController.java`
 - Create: `backend/src/main/resources/graphql/refunds.graphqls`
-- Create: `backend/src/test/java/com/freightpay/refunds/RefundAllocationProperties.java`
-- Create: `backend/src/test/java/com/freightpay/refunds/RefundServiceIntegrationTest.java`
-- Create: `backend/src/test/java/com/freightpay/refunds/RefundConcurrencyIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/refund/domain/service/RefundAllocationProperties.java`
+- Create: `backend/src/test/java/com/freightpay/refund/RefundServiceIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/refund/RefundConcurrencyIntegrationTest.java`
+- Create: `backend/src/test/java/com/freightpay/refund/infra/graphql/RefundGraphqlIntegrationTest.java`
 
 **Interfaces:**
 - Produces: `RefundResult RefundService.create(CreateRefundCommand)`.

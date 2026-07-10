@@ -16,7 +16,7 @@ import com.freightpay.identity.domain.exception.ForbiddenException;
 import com.freightpay.identity.domain.repository.TenantRepository;
 import com.freightpay.invoice.domain.entity.Invoice;
 import com.freightpay.invoice.domain.entity.InvoiceState;
-import com.freightpay.invoice.domain.service.InvoicePaymentService;
+import com.freightpay.invoice.domain.service.InvoiceSettlementService;
 import com.freightpay.ledger.domain.entity.EntrySide;
 import com.freightpay.ledger.domain.entity.Journal;
 import com.freightpay.ledger.domain.entity.JournalType;
@@ -35,7 +35,6 @@ import com.freightpay.payment.domain.repository.PaymentRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -47,7 +46,9 @@ public class PaymentProcessingTransaction {
 
   private final PaymentRepository paymentRepository;
   private final PaymentApplicationRepository paymentApplicationRepository;
-  private final InvoicePaymentService invoicePaymentService;
+  private final PaymentCoverageService paymentCoverageService;
+  private final InvoiceSettlementService invoiceSettlementService;
+  private final RefundCoveragePort refundCoveragePort;
   private final AccountService accountService;
   private final TenantRepository tenantRepository;
   private final LedgerPostingService ledgerPostingService;
@@ -66,7 +67,7 @@ public class PaymentProcessingTransaction {
       return replay(existing, attempt);
     }
 
-    Invoice invoice = invoicePaymentService.lock(attempt.getInvoiceId());
+    Invoice invoice = invoiceSettlementService.lock(attempt.getInvoiceId());
     existing =
         paymentRepository
             .findByProviderAndProviderPaymentId(
@@ -83,16 +84,19 @@ public class PaymentProcessingTransaction {
             .filter(Tenant::isActive)
             .orElseThrow(() -> new ForbiddenException("Tenant is not active"));
     Currency baseCurrency = Currency.valueOf(tenant.getBaseCurrency());
-    List<PaymentApplication> applications =
-        paymentApplicationRepository.findByInvoiceIdOrderByCreatedAtAsc(invoice.getId());
-    long currentSettlement = 0;
-    long currentInvoice = 0;
-    long currentBase = 0;
-    for (PaymentApplication application : applications) {
-      currentSettlement = Math.addExact(currentSettlement, application.getSettlementAmountMinor());
-      currentInvoice = Math.addExact(currentInvoice, application.getInvoiceAmountMinor());
-      currentBase = Math.addExact(currentBase, application.getBaseAmountMinor());
+    PaymentCoverage paid = paymentCoverageService.forInvoice(invoice.getId());
+    long currentSettlement = paid.getSettlementMinor();
+    long currentInvoice = paid.getInvoiceMinor();
+    long currentBase = paid.getBaseMinor();
+    RefundCoverage refunded = refundCoveragePort.forInvoice(invoice.getId());
+    if (refunded.getSettlementMinor() > currentSettlement
+        || refunded.getInvoiceMinor() > currentInvoice
+        || refunded.getBaseMinor() > currentBase) {
+      throw new IllegalStateException("Refund coverage exceeds successful payment coverage");
     }
+    currentSettlement = Math.subtractExact(currentSettlement, refunded.getSettlementMinor());
+    currentInvoice = Math.subtractExact(currentInvoice, refunded.getInvoiceMinor());
+    currentBase = Math.subtractExact(currentBase, refunded.getBaseMinor());
     if (currentInvoice > invoice.getInvoiceTotalMinor()
         || (invoice.getBaseTotalMinor() != null && currentBase > invoice.getBaseTotalMinor())
         || (invoice.getSettlementTotalMinor() != null
@@ -248,7 +252,7 @@ public class PaymentProcessingTransaction {
     application.setCreatedAt(payment.getCreatedAt());
     paymentApplicationRepository.saveAndFlush(application);
     if (newOutstanding == 0) {
-      invoicePaymentService.markPaid(invoice, payment.getCreatedAt());
+      invoiceSettlementService.markPaid(invoice, payment.getCreatedAt());
     }
 
     recordAuditEventCommand.execute(

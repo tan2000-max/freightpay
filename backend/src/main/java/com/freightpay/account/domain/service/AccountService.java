@@ -18,16 +18,22 @@ public class AccountService {
   private final AccountRepository accountRepository;
 
   @Transactional(readOnly = true)
-  public Account requirePostable(Long accountId, Currency expectedCurrency) {
+  public Account requireExistingCurrency(Long accountId, Currency expectedCurrency) {
     Account account =
         accountRepository
             .findById(accountId)
             .orElseThrow(() -> new AccountNotFoundException(accountId));
-    if (!account.isActive()) {
-      throw new AccountNotPostableException("Archived account cannot receive new entries");
-    }
     if (account.getCurrency() != expectedCurrency) {
       throw new AccountNotPostableException("Account currency does not match the posting currency");
+    }
+    return account;
+  }
+
+  @Transactional(readOnly = true)
+  public Account requirePostable(Long accountId, Currency expectedCurrency) {
+    Account account = requireExistingCurrency(accountId, expectedCurrency);
+    if (!account.isActive()) {
+      throw new AccountNotPostableException("Archived account cannot receive new entries");
     }
     return account;
   }
