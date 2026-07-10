@@ -13,6 +13,7 @@ The deployment is for skill-test review rather than production traffic. It must 
 ## Decisions
 
 - Hosting provider: Render free tier.
+- Region: Oregon for both the web service and PostgreSQL.
 - Public address: Render-generated HTTPS URL.
 - Runtime topology: one combined Spring Boot web service plus one Render PostgreSQL database.
 - Browser/API relationship: same origin.
