@@ -712,7 +712,7 @@ services:
           name: freightpay-db
           property: connectionString
       - key: FREIGHTPAY_WEBHOOK_MASTER_KEY
-        generateValue: true
+        sync: false
       - key: FREIGHTPAY_JWT_PRIVATE_KEY
         sync: false
       - key: FREIGHTPAY_JWT_PUBLIC_KEY
@@ -734,7 +734,7 @@ databases:
 
 - [ ] **Step 3: Add a narrow tracked-secret scanner**
 
-`scripts/scan-tracked-secrets.sh` inspects only `git ls-files` and fails on PEM private-key headers or assignments containing the names `FREIGHTPAY_JWT_PRIVATE_KEY`, `FREIGHTPAY_WEBHOOK_MASTER_KEY`, and `DATABASE_URL` followed by a literal non-placeholder secret. It explicitly permits variable references, Blueprint `sync: false`, `generateValue: true`, tests using synthetic values, and documentation naming the variables.
+`scripts/scan-tracked-secrets.sh` inspects only `git ls-files` and fails on PEM private-key headers or assignments containing the names `FREIGHTPAY_JWT_PRIVATE_KEY`, `FREIGHTPAY_WEBHOOK_MASTER_KEY`, and `DATABASE_URL` followed by a literal non-placeholder secret. It explicitly permits variable references, Blueprint `sync: false`, tests using synthetic values, and documentation naming the variables. The Blueprint validator requires every format-sensitive secret to use `sync: false`; generic generated values cannot guarantee the webhook cipher's exact Base64-decoded length.
 
 Run: `./scripts/scan-tracked-secrets.sh`
 

@@ -75,8 +75,7 @@ React client routes fall back to `index.html`. The fallback must never intercept
 - `/actuator/health/readiness` as the web-service health check;
 - automatic deploys from `main`;
 - database connection variables sourced from the Render database;
-- generated secrets where Render supports them; and
-- explicit secret placeholders for values that must be entered in the Render dashboard.
+- explicit secret placeholders for format-sensitive values that must be generated outside the repository and entered in the Render dashboard.
 
 The service will not become ready until Flyway, JPA validation, JWT configuration, and the optional bootstrap have succeeded.
 
@@ -91,7 +90,7 @@ The live service requires:
 - `FREIGHTPAY_BOOTSTRAP_ENABLED=true`; and
 - `FREIGHTPAY_BOOTSTRAP_PASSWORD=FreightPay!2026`.
 
-The RSA keys and webhook master key never appear in Git, the image, build logs, or the README. The reviewer password is intentionally public and documented because this is a shared demonstration environment; it is still supplied at runtime and stored only as an Argon2id hash in PostgreSQL.
+The RSA keys and webhook master key never appear in Git, the image, build logs, or the README. The webhook key is supplied manually because application startup requires Base64 that decodes to exactly 32 bytes, a format that a generic generated value does not guarantee. The reviewer password is intentionally public and documented because this is a shared demonstration environment; it is still supplied at runtime and stored only as an Argon2id hash in PostgreSQL.
 
 Refresh cookies remain `HttpOnly`, `Secure`, `SameSite=Strict`, and scoped to `/auth`. The double-submit CSRF cookie remains readable, secure, strict, and scoped to `/`. Self-registration remains absent.
 

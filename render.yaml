@@ -17,7 +17,7 @@ services:
           name: freightpay-db
           property: connectionString
       - key: FREIGHTPAY_WEBHOOK_MASTER_KEY
-        generateValue: true
+        sync: false
       - key: FREIGHTPAY_JWT_PRIVATE_KEY
         sync: false
       - key: FREIGHTPAY_JWT_PUBLIC_KEY
